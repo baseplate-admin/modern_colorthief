@@ -47,14 +47,14 @@ function resolveNativePath(): string {
 
 const native = require(resolveNativePath()) as {
     getPaletteGpu: (
-        pixels: Buffer,
+        pixels: Uint8Array,
         width: number,
         height: number,
         colorCount?: number,
         quality?: number,
     ) => Promise<number[][]>;
     getColorGpu: (
-        pixels: Buffer,
+        pixels: Uint8Array,
         width: number,
         height: number,
         quality?: number,

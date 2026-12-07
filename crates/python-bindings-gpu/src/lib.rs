@@ -19,6 +19,11 @@ fn extract_palette_from_buffer_py(
             "Image dimensions must be positive",
         ));
     }
+    if color_count == 0 {
+        modern_colorthief_core::validate_buffer(buffer, width, height)
+            .map_err(|error| pyo3::exceptions::PyRuntimeError::new_err(error.to_string()))?;
+        return Ok(Vec::new());
+    }
     py.detach(move || {
         extract_palette_from_buffer(buffer, width, height, color_count, quality)
             .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))
@@ -40,11 +45,9 @@ fn extract_dominant_color_from_buffer_py(
         ));
     }
     py.detach(move || {
-        extract_palette_from_buffer(buffer, width, height, 1, quality)
-            .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(e.to_string()))?
-            .into_iter()
-            .next()
-            .ok_or_else(|| pyo3::exceptions::PyValueError::new_err("No color extracted"))
+        extract_palette_from_buffer(buffer, width, height, 5, quality)
+            .and_then(|palette| modern_colorthief_core::bindings::dominant_color(&palette))
+            .map_err(|error| pyo3::exceptions::PyRuntimeError::new_err(error.to_string()))
     })
 }
 

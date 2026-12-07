@@ -1,0 +1,12 @@
+[package]
+name = "modern-colorthief-cli-common"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+image = "0.25"
+modern-colorthief-core.workspace = true

@@ -1,0 +1,14 @@
+[package]
+name = "modern-colorthief-cli-cpu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "modern-colorthief-cpu"
+path = "src/main.rs"
+
+[dependencies]
+modern-colorthief-cli-common = { path = "../cli_common" }
+modern-colorthief-core-cpu.workspace = true

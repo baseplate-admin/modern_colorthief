@@ -9,7 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "wasm:sync": "node scripts/sync-wasm.mjs"
+    "wasm:sync": "python scripts/sync_wasm.py"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
@@ -19,11 +19,14 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@webgpu/types": "^0.1.74",
     "oxlint": "^1.95.0",
     "prettier": "^3.7.4",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   }
 }

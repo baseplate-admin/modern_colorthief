@@ -7,7 +7,8 @@ Object.assign(globalThis, webgpu.globals);
 if (typeof globalThis.navigator === 'undefined') {
     globalThis.navigator = {};
 }
-var gpu = webgpu.create(['backend=vulkan']);
+var backend = { win32: 'd3d12', darwin: 'metal' }[process.platform] || 'vulkan';
+var gpu = webgpu.create(['backend=' + backend]);
 globalThis.navigator.gpu = gpu;
 
 // Define getter on globalThis so Rust code can read navigator.gpu at call time.

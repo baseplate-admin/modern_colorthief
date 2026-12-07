@@ -1,0 +1,36 @@
+---
+title: Kotlin
+description: 'Use Modern Colorthief from Kotlin via JNI bindings.'
+---
+
+:::info
+Artifact: `modern-colorthief` JAR · Download from [GitHub Releases](https://github.com/baseplate-admin/modern_colorthief/releases)
+:::
+
+Kotlin uses the same JNI binding as Java. The JAR targets Java 26 and is Android-compatible. See the [Java guide](../java/) for desktop image decoding with AWT.
+
+## Functions
+
+- **`Colorthief.getColor(pixels, width, height, quality)`** returns a `ByteArray` with three RGB channels.
+- **`Colorthief.getPalette(pixels, width, height, colorCount, quality)`** returns an `Array<ByteArray>` with one RGB triplet per color.
+
+Pass pixels as a row-major `ByteArray` with four bytes per pixel in RGBA order. Read a channel as an unsigned value with `channel.toInt() and 0xFF`.
+
+## Raw RGBA pixels
+
+```kotlin
+import io.baseplate_admin.modern_colorthief.Colorthief
+
+// 10×10 solid red
+val pixels = ByteArray(400)
+for (i in 0 until 100) {
+    pixels[i * 4]     = 255.toByte()
+    pixels[i * 4 + 1] = 0
+    pixels[i * 4 + 2] = 0
+    pixels[i * 4 + 3] = 255.toByte()
+}
+val color   = Colorthief.getColor(pixels, 10, 10, 1)
+val palette = Colorthief.getPalette(pixels, 10, 10, 5, 1)
+
+println("${color[0].toInt() and 0xFF}, ${color[1].toInt() and 0xFF}, ${color[2].toInt() and 0xFF}")
+```

@@ -18,6 +18,29 @@ fn pixels_to_bytes_compat(pixels: Vec<i64>) -> PhpResult<Vec<u8>> {
         .collect()
 }
 
+fn extract_palette(
+    pixels: &[u8],
+    width: u32,
+    height: u32,
+    color_count: u8,
+    quality: u8,
+) -> PhpResult<Vec<Vec<u8>>> {
+    if color_count == 0 {
+        modern_colorthief_core::validate_buffer(pixels, width, height)
+            .map_err(|error| PhpException::from_message(error.to_string()))?;
+        return Ok(Vec::new());
+    }
+    modern_colorthief_core_gpu::extract_palette_from_buffer(
+        pixels,
+        width,
+        height,
+        color_count,
+        quality,
+    )
+    .map(|colors| colors.into_iter().map(|(r, g, b)| vec![r, g, b]).collect())
+    .map_err(|error| PhpException::from_message(error.to_string()))
+}
+
 #[php_function]
 fn get_palette(
     pixels: Binary<u8>,
@@ -27,15 +50,13 @@ fn get_palette(
     quality: Option<u8>,
 ) -> PhpResult<Vec<Vec<u8>>> {
     let bytes = Vec::from(pixels);
-    modern_colorthief_core_gpu::extract_palette_from_buffer(
+    extract_palette(
         &bytes,
         width,
         height,
         color_count.unwrap_or(10),
         quality.unwrap_or(10),
     )
-    .map(|colors| colors.into_iter().map(|(r, g, b)| vec![r, g, b]).collect())
-    .map_err(|e| PhpException::from_message(e.to_string()))
 }
 
 #[php_function]
@@ -71,15 +92,13 @@ fn get_palette_compat(
     quality: Option<u8>,
 ) -> PhpResult<Vec<Vec<u8>>> {
     let bytes = pixels_to_bytes_compat(pixels)?;
-    modern_colorthief_core_gpu::extract_palette_from_buffer(
+    extract_palette(
         &bytes,
         width,
         height,
         color_count.unwrap_or(10),
         quality.unwrap_or(10),
     )
-    .map(|colors| colors.into_iter().map(|(r, g, b)| vec![r, g, b]).collect())
-    .map_err(|e| PhpException::from_message(e.to_string()))
 }
 
 #[php_function]

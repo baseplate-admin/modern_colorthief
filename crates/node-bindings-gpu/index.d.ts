@@ -1,5 +1,5 @@
 export function getPaletteGpu(
-    pixels: Buffer,
+    pixels: Uint8Array,
     width: number,
     height: number,
     colorCount?: number,
@@ -7,7 +7,7 @@ export function getPaletteGpu(
 ): Promise<number[][]>;
 
 export function getColorGpu(
-    pixels: Buffer,
+    pixels: Uint8Array,
     width: number,
     height: number,
     quality?: number,
