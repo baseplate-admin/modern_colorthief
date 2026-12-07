@@ -140,7 +140,8 @@ mod gpu {
         let (width, height) = (71, 67);
         let mut pixels = gradient_pixels(width, height);
         // Repeated channel values exercise stable ordering across tile boundaries.
-        for (index, pixel) in pixels.chunks_exact_mut(4).enumerate() {
+        let (rgba_pixels, _) = pixels.as_chunks_mut::<4>();
+        for (index, pixel) in rgba_pixels.iter_mut().enumerate() {
             pixel[0] = (index % 5) as u8 * 50;
         }
 

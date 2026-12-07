@@ -342,7 +342,8 @@ jobs:
         run: bundle install
 
       - name: Run Rust GPU tests
-        run: cargo test -p modern-colorthief-core -p modern-colorthief-core-cpu -p modern-colorthief-core-gpu
+        # Serialize the tests on macOS to avoid concurrent Metal queue creation.
+        run: cargo test -p modern-colorthief-core -p modern-colorthief-core-cpu -p modern-colorthief-core-gpu ${{ startsWith(matrix.os, 'macos') && '-- --test-threads=1' || '' }}
 
       - name: Run RSpec tests
         working-directory: crates/ruby-bindings-gpu
