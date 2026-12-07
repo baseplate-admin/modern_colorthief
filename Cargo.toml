@@ -72,7 +72,7 @@ magnus = "0.9"
 rb-sys = { version = "0.9", features = ["global-allocator"] }
 
 # PHP bindings
-ext-php-rs = "0.16"
+ext-php-rs = "0.17"
 
 # GPU
 ash = "0.38"
