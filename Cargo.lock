@@ -928,9 +928,9 @@ dependencies = [
 
 [[package]]
 name = "ext-php-rs"
-version = "0.17.1"
+version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b919843e7331266cdfd3cb226c4bb34b926877d2b3188f49074e1ec9d37ff195"
+checksum = "2ef415c1f69f0eb8b9596556eed57f127bdf70fa650fb457ddb8e7a249eabee6"
 dependencies = [
  "anyhow",
  "bindgen 0.73.2",
@@ -3757,7 +3757,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys",
