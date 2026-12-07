@@ -19,6 +19,14 @@ The algorithm recursively divides the RGB color space into smaller "boxes" and s
 6. **Recurse** - Repeat steps 3–5 until the desired number of color boxes is reached.
 7. **Compute averages** - Calculate the average color of each box to form the final palette.
 
+## Vulkan palette parity
+
+The native Vulkan shader uses the same bucket rules as the CPU implementation. For a bucket of `n` samples, it computes the spread of each channel as `max(channel) - min(channel)` and scores the bucket as `n * max(1, spreadR * spreadG * spreadB)`. The first splittable bucket with the highest score is selected. Channel ties resolve in red, green, blue order.
+
+The shader uses a stable counting sort. Each tile counts the 256 possible values on the selected channel. The destination of a sample is the number of samples with a smaller channel value, plus the number of earlier samples with the same value. The shader splits at `floor(n / 2)`, appends the left and right buckets in that order, and takes each final channel mean as `floor(sum / n)`. It retains the first occurrence of each RGB triplet.
+
+Vulkan computes scores and channel sums using pairs of 32-bit words. This preserves integer rounding and tie behavior without requiring the optional 64-bit integer shader feature. The host reads back the completed palette.
+
 ## Visual intuition
 
 Imagine a 3D cube where each axis represents a color channel (Red, Green, Blue). Each pixel is a point in this cube. The algorithm repeatedly cuts the most "spread out" dimension in half, creating smaller boxes. The center of each final box becomes a palette color.

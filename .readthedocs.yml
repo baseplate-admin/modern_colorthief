@@ -25,7 +25,7 @@ build:
             export PATH="$HOME/.cargo/bin:$PATH"
             cd docs
             npm ci
-            npm run wasm:sync
+            python scripts/sync_wasm.py
         # 2. Build the Astro / Starlight docs site
         #    RTD publishes at /<language>/<version>/ (e.g. /en/latest/), so the
         #    base path is baked into asset and link URLs at build time.

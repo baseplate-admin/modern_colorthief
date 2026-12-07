@@ -9,4 +9,5 @@ ash.workspace = true
 naga.workspace = true
 
 [dev-dependencies]
+modern-colorthief-core-cpu.workspace = true
 rand = "0.10"

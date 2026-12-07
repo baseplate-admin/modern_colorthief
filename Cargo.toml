@@ -1,6 +1,9 @@
 [workspace]
 members = [
     "crates/core",
+    "crates/cli_common",
+    "crates/cli_cpu",
+    "crates/cli_gpu",
     "crates/core_cpu",
     "crates/core_gpu",
     "crates/core_webgpu",

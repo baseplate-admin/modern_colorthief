@@ -13,6 +13,7 @@ entirely in your browser, with nothing uploaded anywhere:
 - **WebGPU** / **WASM**: force a specific engine from the selector below the
   drop zone.
 
-Both engines decode the image in your browser and run the same core algorithm.
+The browser decodes the image and reads its pixels through Canvas 2D.
+After extraction, the demo reports which engine produced the palette.
 
 <PaletteDemo client:load />

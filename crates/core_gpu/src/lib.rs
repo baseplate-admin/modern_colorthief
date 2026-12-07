@@ -12,7 +12,7 @@ pub use vulkan::{VulkanBackend, list_gpus, select_gpu};
 /// Palette extraction result.
 pub type Palette = Vec<(u8, u8, u8)>;
 
-/// Extract palette using GPU compute.
+/// Extract a palette using Vulkan compute for sampling and median cut.
 /// Returns error if no GPU is available — no CPU fallback.
 pub fn extract_palette_from_buffer(
     buffer: &[u8],
@@ -27,6 +27,43 @@ pub fn extract_palette_from_buffer(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn vulkan_palette_matches_cpu_byte_for_byte() {
+        if !list_gpus().is_ok_and(|devices| {
+            devices
+                .iter()
+                .any(|device| device.device_type != GpuDevice::CPU)
+        }) {
+            return;
+        }
+
+        // Include black, transparent pixels, repeated channel values, and trailing bytes.
+        let mut image = Vec::new();
+        for i in 0..777u32 {
+            image.extend_from_slice(&[(i % 4 * 85) as u8, (i * 71) as u8, (i * 37) as u8, i as u8]);
+        }
+        image.extend_from_slice(&[1, 2, 3]);
+        for (count, quality) in [
+            (0, 0),
+            (1, 1),
+            (5, 1),
+            (8, 3),
+            (15, 10),
+            (255, 1),
+            (255, 255),
+        ] {
+            let cpu = modern_colorthief_core_cpu::extract_palette_from_buffer(
+                &image, 17, 17, count, quality,
+            )
+            .unwrap();
+            let gpu = extract_palette_from_buffer(&image, 17, 17, count, quality).unwrap();
+            assert_eq!(
+                gpu, cpu,
+                "palette differs for count {count} and quality {quality}"
+            );
+        }
+    }
 
     #[test]
     fn test_empty_buffer() {

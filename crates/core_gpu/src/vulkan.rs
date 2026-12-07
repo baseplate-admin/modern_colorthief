@@ -322,12 +322,9 @@ pub fn select_gpu(indices: Option<Vec<usize>>) {
 }
 
 // ---------------------------------------------------------------------------
-// Compute dispatch (F1): WGSL → SPIR-V via naga, then a real Vulkan compute pass.
-// Mirrors `core_webgpu/src/helper.ts` + `shader.wgsl`.
+// Vulkan compute dispatch. Naga compiles the WGSL shader to SPIR-V.
 // ---------------------------------------------------------------------------
 
-/// WGSL source for the chunk-mean compute shader. Compiled to SPIR-V at
-/// startup via naga (see `shader_spirv`). Identical to `core_webgpu/src/shader.wgsl`.
 const SHADER_WGSL: &str = include_str!("shader.wgsl");
 
 fn backend_err(msg: String) -> modern_colorthief_core::ColorthiefError {
@@ -436,8 +433,7 @@ fn create_buffer_with_memory(
     //     host-visible type if the device offers no local+visible combination.
     let is_staging = is_host_visible_usage(usage);
     // UNIFORM_BUFFER is uploaded via map/write/unmap → needs HOST_VISIBLE.
-    // STORAGE_BUFFER (pixels, chunks) is written by cmd_copy_buffer and
-    // read/written by the compute shader → needs pure DEVICE_LOCAL on the
+    // Transfer and compute commands access the pixel and sample storage buffers → needs pure DEVICE_LOCAL on the
     // RTX 5090; DL|HV|HC left the buffer partially stale for the shader.
     let needs_mappable = usage.contains(vk::BufferUsageFlags::UNIFORM_BUFFER);
 
@@ -533,69 +529,84 @@ fn create_buffer_with_memory(
 /// Whether this buffer must live in host-visible (CPU-mappable) memory.
 fn is_host_visible_usage(usage: vk::BufferUsageFlags) -> bool {
     usage.contains(vk::BufferUsageFlags::TRANSFER_DST)
+        && !usage.contains(vk::BufferUsageFlags::STORAGE_BUFFER)
 }
 
-/// Run the chunk-mean compute shader on `buffer` and return per-chunk RGB colors.
-fn dispatch_chunk_means(
+/// Compute the palette on the Vulkan device and read back the result.
+fn dispatch_palette(
     buffer: &[u8],
-    width: u32,
-    height: u32,
     color_count: u8,
     quality: u8,
-) -> Result<Vec<(u8, u8, u8)>, modern_colorthief_core::ColorthiefError> {
+) -> Result<Vec<crate::Rgb>, modern_colorthief_core::ColorthiefError> {
     let (entry, instance) = VulkanBackend::new().create_instance_pair()?;
+    let result = dispatch_palette_inner(&instance, buffer, color_count, quality);
 
-    let result = dispatch_chunk_means_inner(&instance, buffer, width, height, color_count, quality);
-
-    unsafe {
-        instance.destroy_instance(None);
-    }
+    unsafe { instance.destroy_instance(None) };
     drop(entry);
     result
 }
 
-fn dispatch_chunk_means_inner(
+fn dispatch_palette_inner(
     instance: &ash::Instance,
     buffer: &[u8],
-    width: u32,
-    height: u32,
     color_count: u8,
     quality: u8,
-) -> Result<Vec<(u8, u8, u8)>, modern_colorthief_core::ColorthiefError> {
+) -> Result<Vec<crate::Rgb>, modern_colorthief_core::ColorthiefError> {
     let physical_devices =
         unsafe { instance.enumerate_physical_devices() }.map_err(|e| backend_err(e.to_string()))?;
 
     // Prefer a DISCRETE_GPU (e.g. RTX 5090); fall back to the first
     // compute-capable device (e.g. AMD iGPU).
-    let mut chosen: Option<(vk::PhysicalDevice, u32)> = None;
-    let mut fallback: Option<(vk::PhysicalDevice, u32)> = None;
-    for pd in &physical_devices {
-        let props = unsafe { instance.get_physical_device_properties(*pd) };
-        if let Some(family) = pick_queue_family(instance, *pd) {
-            if props.device_type == vk::PhysicalDeviceType::DISCRETE_GPU {
-                chosen = Some((*pd, family));
+    let mut chosen = None;
+    let mut fallback = None;
+    let selected = SELECTED_GPUS.get().and_then(Option::as_deref);
+    if selected.is_some_and(<[usize]>::is_empty) {
+        return Err(backend_err("No GPUs selected".to_string()));
+    }
+    for (index, &device) in physical_devices.iter().enumerate() {
+        if selected.is_some_and(|indices| !indices.contains(&index)) {
+            continue;
+        }
+        let properties = unsafe { instance.get_physical_device_properties(device) };
+        if properties.device_type == vk::PhysicalDeviceType::CPU {
+            continue;
+        }
+        if let Some(family) = pick_queue_family(instance, device) {
+            if properties.device_type == vk::PhysicalDeviceType::DISCRETE_GPU {
+                chosen = Some((device, family, properties));
                 break;
             }
             if fallback.is_none() {
-                fallback = Some((*pd, family));
+                fallback = Some((device, family, properties));
             }
         }
     }
-    let (physical_device, family_index) = match chosen.or(fallback) {
-        Some(c) => c,
-        None => {
-            return Err(backend_err(
-                "No Vulkan GPU with compute support found".to_string(),
-            ));
-        }
-    };
+    let (physical_device, family_index, props) = chosen.or(fallback).ok_or_else(|| {
+        backend_err("No hardware Vulkan GPU with compute support found".to_string())
+    })?;
 
-    // Warn if the only available device is CPU-type (matches previous behavior).
-    let props = unsafe { instance.get_physical_device_properties(physical_device) };
-    if device_type_from_vk(props.device_type) == GpuDevice::CPU {
-        eprintln!(
-            "WARNING: All available Vulkan compute devices are CPU-type. Consider using the CPU-only crate for better performance."
-        );
+    let total_pixels = u32::try_from(buffer.len() / 4)
+        .map_err(|_| backend_err("Vulkan pixel count exceeds u32".to_string()))?;
+    let step = u32::from(quality.max(1));
+    let sample_count = total_pixels.div_ceil(step);
+    let pixel_bytes = &buffer[..total_pixels as usize * 4];
+    let pixel_size = pixel_bytes.len() as u64;
+    let bucket_count = u32::from(color_count.max(1)).min(sample_count);
+    let palette_size = u64::from(bucket_count + 1) * 4;
+    let sort_tiles = sample_count.div_ceil(2048).min(128);
+    // Eight words per summary lane, three words for the current split, and
+    // one histogram of 256 words per sort tile.
+    let scratch_size = (8 * 8 + 3 + u64::from(sort_tiles) * 256) * 4;
+    let workspace_size =
+        palette_size + u64::from(sample_count) * 8 + u64::from(bucket_count) * 24 + scratch_size;
+    let sample_groups = sample_count
+        .div_ceil(64)
+        .min(props.limits.max_compute_work_group_count[0]);
+    let max_storage_size = u64::from(props.limits.max_storage_buffer_range);
+    if pixel_size > max_storage_size || workspace_size > max_storage_size {
+        return Err(backend_err(
+            "Image exceeds the Vulkan storage buffer limit".to_string(),
+        ));
     }
 
     let device = create_logical_device(instance, physical_device, family_index)?;
@@ -605,13 +616,13 @@ fn dispatch_chunk_means_inner(
     let mut shader_module = vk::ShaderModule::null();
     let mut set_layout = vk::DescriptorSetLayout::null();
     let mut pipeline_layout = vk::PipelineLayout::null();
-    let mut pipeline = vk::Pipeline::null();
+    let mut pipelines = [vk::Pipeline::null(); 9];
     let mut pixel_buffer = vk::Buffer::null();
     let mut pixel_memory = vk::DeviceMemory::null();
     let mut uniform_buffer = vk::Buffer::null();
     let mut uniform_memory = vk::DeviceMemory::null();
-    let mut chunk_buffer = vk::Buffer::null();
-    let mut chunk_memory = vk::DeviceMemory::null();
+    let mut workspace_buffer = vk::Buffer::null();
+    let mut workspace_memory = vk::DeviceMemory::null();
     let mut staging_buffer = vk::Buffer::null();
     let mut staging_memory = vk::DeviceMemory::null();
     let mut descriptor_pool = vk::DescriptorPool::null();
@@ -620,7 +631,7 @@ fn dispatch_chunk_means_inner(
     let mut pixel_src_buffer = vk::Buffer::null();
     let mut pixel_src_memory = vk::DeviceMemory::null();
 
-    let result = (|| -> Result<Vec<(u8, u8, u8)>, modern_colorthief_core::ColorthiefError> {
+    let result = (|| -> Result<Vec<crate::Rgb>, modern_colorthief_core::ColorthiefError> {
         // --- Shader module + pipeline layout (with descriptor set) + pipeline ---
         let spirv = shader_spirv()?;
         let shader_info = vk::ShaderModuleCreateInfo {
@@ -634,7 +645,7 @@ fn dispatch_chunk_means_inner(
         // Descriptor set layout matching the WGSL bindings:
         //   0: storage buffer (read)       — pixels
         //   1: uniform buffer              — params
-        //   2: storage buffer (read_write) — chunk_colors
+        //   2: storage buffer (read_write) — samples
         let binding_layouts = [
             vk::DescriptorSetLayoutBinding {
                 binding: 0,
@@ -674,67 +685,53 @@ fn dispatch_chunk_means_inner(
         pipeline_layout = unsafe { device.create_pipeline_layout(&pipeline_layout_info, None) }
             .map_err(|e| backend_err(e.to_string()))?;
 
-        let stage_info = vk::PipelineShaderStageCreateInfo {
-            stage: vk::ShaderStageFlags::COMPUTE,
-            module: shader_module,
-            p_name: c"main".as_ptr() as *const _,
-            ..Default::default()
-        };
-        let compute_info = vk::ComputePipelineCreateInfo {
-            stage: stage_info,
+        let compute_infos = [
+            c"collect_samples",
+            c"initialize",
+            c"choose_bucket",
+            c"count_channels",
+            c"prefix_channels",
+            c"scatter_pixels",
+            c"copy_sorted_pixels",
+            c"measure_children",
+            c"finish",
+        ]
+        .map(|name| vk::ComputePipelineCreateInfo {
+            stage: vk::PipelineShaderStageCreateInfo {
+                stage: vk::ShaderStageFlags::COMPUTE,
+                module: shader_module,
+                p_name: name.as_ptr(),
+                ..Default::default()
+            },
             layout: pipeline_layout,
             ..Default::default()
-        };
-        let pipelines = unsafe {
-            device.create_compute_pipelines(vk::PipelineCache::default(), &[compute_info], None)
-        }
-        .map_err(|(_pipelines, err)| {
-            backend_err(format!("Compute pipeline creation failed: {err:?}"))
-        })?;
-        pipeline = match pipelines.into_iter().next() {
-            Some(p) => p,
-            None => {
-                return Err(backend_err(
-                    "Compute pipeline creation returned no pipeline".to_string(),
-                ));
+        });
+        match unsafe {
+            device.create_compute_pipelines(vk::PipelineCache::null(), &compute_infos, None)
+        } {
+            Ok(created) => pipelines.copy_from_slice(&created),
+            Err((created, error)) => {
+                for pipeline in created {
+                    if pipeline != vk::Pipeline::null() {
+                        unsafe { device.destroy_pipeline(pipeline, None) };
+                    }
+                }
+                return Err(backend_err(format!(
+                    "Compute pipeline creation failed: {error:?}"
+                )));
             }
-        };
+        }
 
         // --- Buffers ---
-        let total_pixels = (buffer.len() / 4) as u32;
-        let num_chunks = ((total_pixels as f64).sqrt().ceil() as u32).max(1) * 4;
-        // Mirrors core_webgpu/src/helper.ts: Math.ceil(Math.sqrt(totalPixels)) * 4
+        let params = [sample_count, step, bucket_count, sort_tiles];
+        let params_size = size_of_val(&params) as u64;
 
-        // Convert RGBA u8 to vec4<f32> in [0,1] for the shader.
-        #[allow(clippy::chunks_exact_to_as_chunks)] // `array_chunks` is not yet stable
-        let float_pixels: Vec<f32> = buffer
-            .chunks_exact(4)
-            .flat_map(|px| [px[0], px[1], px[2], px[3]].map(|v| v as f32 / 255.0))
-            .collect();
-
-        let params: [u32; 6] = [
-            width,
-            height,
-            color_count as u32,
-            quality.max(1) as u32,
-            total_pixels,
-            num_chunks,
-        ];
-
-        let pixel_size = (float_pixels.len() * 4).max(1) as u64;
-        // In a Vulkan storage buffer, vec3<f32> has a stride of 16 bytes
-        // (4 × 4-byte slots, one padding slot), not 12.
-        let chunk_size = ((num_chunks as usize) * 16).max(1) as u64;
-        let params_size = (params.len() * 4) as u64;
-
-        // Pixel buffer: device-local + vkCmdUpdateBuffer (STORAGE_BUFFER-only
-        // upload path, verified working on the RTX 5090).
         let (pb, pm) = create_buffer_with_memory(
             instance,
             physical_device,
             &device,
             pixel_size,
-            vk::BufferUsageFlags::STORAGE_BUFFER,
+            vk::BufferUsageFlags::STORAGE_BUFFER | vk::BufferUsageFlags::TRANSFER_DST,
         )?;
         pixel_buffer = pb;
         pixel_memory = pm;
@@ -757,16 +754,16 @@ fn dispatch_chunk_means_inner(
             instance,
             physical_device,
             &device,
-            chunk_size,
+            workspace_size,
             vk::BufferUsageFlags::STORAGE_BUFFER | vk::BufferUsageFlags::TRANSFER_SRC,
         )?;
-        chunk_buffer = cb;
-        chunk_memory = cm;
+        workspace_buffer = cb;
+        workspace_memory = cm;
         let (sb, sm) = create_buffer_with_memory(
             instance,
             physical_device,
             &device,
-            chunk_size,
+            palette_size,
             vk::BufferUsageFlags::TRANSFER_SRC | vk::BufferUsageFlags::TRANSFER_DST,
         )?;
         staging_buffer = sb;
@@ -821,7 +818,7 @@ fn dispatch_chunk_means_inner(
                 range: vk::WHOLE_SIZE,
             },
             vk::DescriptorBufferInfo {
-                buffer: chunk_buffer,
+                buffer: workspace_buffer,
                 offset: 0,
                 range: vk::WHOLE_SIZE,
             },
@@ -886,8 +883,6 @@ fn dispatch_chunk_means_inner(
             ..Default::default()
         };
 
-        let pixel_bytes: Vec<u8> = float_pixels.iter().flat_map(|f| f.to_le_bytes()).collect();
-
         // --- Dispatch the compute pass (upload + dispatch in one command buffer) ---
         let cmd_buffers2 = unsafe { device.allocate_command_buffers(&alloc_info) }
             .map_err(|e| backend_err(e.to_string()))?;
@@ -896,7 +891,7 @@ fn dispatch_chunk_means_inner(
             None => return Err(backend_err("Command buffer allocation failed".to_string())),
         };
 
-        // Upload the 24-byte params via map/write/unmap into the host-visible
+        // Upload the shader parameters via map/write/unmap into the host-visible
         // uniform buffer BEFORE recording the command buffer (see comment at
         // buffer creation for why vkCmdUpdateBuffer is not used here).
         {
@@ -973,10 +968,6 @@ fn dispatch_chunk_means_inner(
                 &[],
                 &[],
             );
-            // Zero the output buffer so chunks whose workgroup never runs read
-            // back as black; the black entries are filtered on CPU before dedup.
-            device.cmd_fill_buffer(cmd2, chunk_buffer, 0, vk::WHOLE_SIZE, 0);
-            device.cmd_bind_pipeline(cmd2, vk::PipelineBindPoint::COMPUTE, pipeline);
             device.cmd_bind_descriptor_sets(
                 cmd2,
                 vk::PipelineBindPoint::COMPUTE,
@@ -985,8 +976,50 @@ fn dispatch_chunk_means_inner(
                 &[descriptor_set],
                 &[],
             );
-            device.cmd_dispatch(cmd2, num_chunks.div_ceil(64), 1, 1);
-            // Barrier: SHADER write → TRANSFER read of the chunk-color results.
+            let [
+                sample,
+                initialize,
+                choose,
+                count,
+                prefix,
+                scatter,
+                copy,
+                measure,
+                finish,
+            ] = pipelines;
+            let split_passes = [
+                (choose, 1),
+                (count, sort_tiles),
+                (prefix, 1),
+                (scatter, sort_tiles),
+                (copy, sort_tiles),
+                (measure, 1),
+            ];
+            let dispatches = [(sample, sample_groups), (initialize, 1)]
+                .into_iter()
+                .chain((1..bucket_count).flat_map(|_| split_passes))
+                .chain([(finish, 1)]);
+            for (pipeline, groups) in dispatches {
+                device.cmd_bind_pipeline(cmd2, vk::PipelineBindPoint::COMPUTE, pipeline);
+                device.cmd_dispatch(cmd2, groups, 1, 1);
+                if pipeline != finish {
+                    device.cmd_pipeline_barrier(
+                        cmd2,
+                        vk::PipelineStageFlags::COMPUTE_SHADER,
+                        vk::PipelineStageFlags::COMPUTE_SHADER,
+                        vk::DependencyFlags::empty(),
+                        &[vk::MemoryBarrier {
+                            src_access_mask: vk::AccessFlags::SHADER_WRITE,
+                            dst_access_mask: vk::AccessFlags::SHADER_READ
+                                | vk::AccessFlags::SHADER_WRITE,
+                            ..Default::default()
+                        }],
+                        &[],
+                        &[],
+                    );
+                }
+            }
+            // Barrier: SHADER write → TRANSFER read of the palette.
             device.cmd_pipeline_barrier(
                 cmd2,
                 vk::PipelineStageFlags::COMPUTE_SHADER,
@@ -1002,14 +1035,14 @@ fn dispatch_chunk_means_inner(
             );
         }
 
-        // Copy the chunk-color results to the host-visible staging buffer so the
+        // Copy the palette to the host-visible staging buffer so the
         // CPU can map it back after the compute pass.
         let copy_region = vk::BufferCopy {
             src_offset: 0,
             dst_offset: 0,
-            size: (num_chunks as u64) * 16,
+            size: palette_size,
         };
-        unsafe { device.cmd_copy_buffer(cmd2, chunk_buffer, staging_buffer, &[copy_region]) };
+        unsafe { device.cmd_copy_buffer(cmd2, workspace_buffer, staging_buffer, &[copy_region]) };
 
         unsafe { device.end_command_buffer(cmd2) }.map_err(|e| backend_err(e.to_string()))?;
 
@@ -1024,26 +1057,24 @@ fn dispatch_chunk_means_inner(
         unsafe { device.device_wait_idle() }
             .map_err(|e| backend_err(format!("Dispatch wait_idle failed: {e:?}")))?;
 
-        // --- Read back chunk colors from the staging buffer (memory handle from creation) ---
-        let read_size = (num_chunks as u64) * 16;
-        let mapped_ptr =
-            unsafe { device.map_memory(staging_memory, 0, read_size, vk::MemoryMapFlags::empty()) }
-                .map_err(|e| backend_err(format!("map_memory failed: {e:?}")))?;
-
-        let floats = unsafe {
-            std::slice::from_raw_parts(mapped_ptr.cast::<f32>(), (num_chunks as usize) * 4)
-        };
-
-        let mut colors = Vec::with_capacity(num_chunks as usize);
-        for i in 0..num_chunks as usize {
-            let r = (floats[i * 4] * 255.0).round().clamp(0.0, 255.0) as u8;
-            let g = (floats[i * 4 + 1] * 255.0).round().clamp(0.0, 255.0) as u8;
-            let b = (floats[i * 4 + 2] * 255.0).round().clamp(0.0, 255.0) as u8;
-            colors.push((r, g, b));
+        // Read the palette prefix without transferring the scratch data.
+        let mapped_ptr = unsafe {
+            device.map_memory(staging_memory, 0, palette_size, vk::MemoryMapFlags::empty())
         }
+        .map_err(|e| backend_err(format!("map_memory failed: {e:?}")))?;
 
+        let words = unsafe {
+            std::slice::from_raw_parts(mapped_ptr.cast::<u32>(), bucket_count as usize + 1)
+        };
+        let count = words[0] as usize;
+        let palette = words.get(1..=count).filter(|_| count != 0).map(|colors| {
+            colors
+                .iter()
+                .map(|color| (*color as u8, (*color >> 8) as u8, (*color >> 16) as u8))
+                .collect()
+        });
         unsafe { device.unmap_memory(staging_memory) };
-        Ok(colors)
+        palette.ok_or_else(|| backend_err("Vulkan returned an invalid palette length".to_string()))
     })();
 
     unsafe {
@@ -1069,11 +1100,11 @@ fn dispatch_chunk_means_inner(
         if staging_memory != vk::DeviceMemory::null() {
             device.free_memory(staging_memory, None);
         }
-        if chunk_buffer != vk::Buffer::null() {
-            device.destroy_buffer(chunk_buffer, None);
+        if workspace_buffer != vk::Buffer::null() {
+            device.destroy_buffer(workspace_buffer, None);
         }
-        if chunk_memory != vk::DeviceMemory::null() {
-            device.free_memory(chunk_memory, None);
+        if workspace_memory != vk::DeviceMemory::null() {
+            device.free_memory(workspace_memory, None);
         }
         if uniform_buffer != vk::Buffer::null() {
             device.destroy_buffer(uniform_buffer, None);
@@ -1087,8 +1118,10 @@ fn dispatch_chunk_means_inner(
         if pixel_memory != vk::DeviceMemory::null() {
             device.free_memory(pixel_memory, None);
         }
-        if pipeline != vk::Pipeline::null() {
-            device.destroy_pipeline(pipeline, None);
+        for pipeline in pipelines {
+            if pipeline != vk::Pipeline::null() {
+                device.destroy_pipeline(pipeline, None);
+            }
         }
         if pipeline_layout != vk::PipelineLayout::null() {
             device.destroy_pipeline_layout(pipeline_layout, None);
@@ -1114,54 +1147,7 @@ pub fn gpu_extract(
 ) -> Result<Vec<crate::Rgb>, modern_colorthief_core::ColorthiefError> {
     modern_colorthief_core::validate_buffer(buffer, width, height)?;
 
-    let gpus = list_gpus()?;
-    if gpus.is_empty() {
-        return Err(backend_err(
-            "No Vulkan GPU with compute support found".to_string(),
-        ));
-    }
-
-    // Check if all selected GPUs are CPU-type and warn
-    if gpus.iter().all(|g| g.device_type == GpuDevice::CPU) {
-        eprintln!(
-            "WARNING: All available Vulkan compute devices are CPU-type. Consider using the CPU-only crate for better performance."
-        );
-    }
-
-    let gpu_indices = SELECTED_GPUS
-        .get()
-        .and_then(|v| v.as_ref())
-        .cloned()
-        .unwrap_or_else(|| (0..gpus.len()).collect());
-
-    if gpu_indices.is_empty() {
-        return Err(backend_err("No GPUs selected".to_string()));
-    }
-
-    let chunk_colors = dispatch_chunk_means(buffer, width, height, color_count, quality)?;
-
-    if chunk_colors.is_empty() {
-        return Err(backend_err("No colors extracted".to_string()));
-    }
-
-    // Drop zero-valued entries: the chunk buffer is zero-filled before
-    // dispatch, so a (0,0,0) entry means the chunk's workgroup never wrote
-    // (stale/uninitialized tail chunks on some drivers). A genuinely black
-    // image is never all-zero because every chunk covers real pixels and
-    // writes its mean — except when the buffer is truly black, in which case
-    // we keep the first black entry to preserve the palette.
-    let mut seen: Vec<(u8, u8, u8)> = Vec::new();
-    let all_black = chunk_colors.iter().all(|c| *c == (0, 0, 0));
-    for c in chunk_colors {
-        if (c == (0, 0, 0)) && !all_black {
-            continue;
-        }
-        if !seen.contains(&c) {
-            seen.push(c);
-        }
-    }
-
-    Ok(seen.into_iter().take(color_count as usize).collect())
+    dispatch_palette(buffer, color_count, quality)
 }
 
 #[cfg(test)]

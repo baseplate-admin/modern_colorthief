@@ -96,16 +96,3 @@ export function createCheckerboardPixels(
     }
     return data;
 }
-
-/**
- * Try to import the native GPU module.
- * Returns null if the module is not available (e.g., native binary not built).
- */
-export async function tryImportGpu() {
-    try {
-        const mod = await import('../index.js');
-        return mod;
-    } catch {
-        return null;
-    }
-}

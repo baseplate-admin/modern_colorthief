@@ -15,7 +15,7 @@ fn err_to_napi(err: ColorthiefError) -> Error {
 }
 
 /// GPU-accelerated palette extraction (Vulkan Compute backend).
-/// Falls back to CPU if no Vulkan device is available.
+/// Returns an error if hardware Vulkan compute is unavailable.
 ///
 /// @param pixels - Raw RGBA pixel buffer (4 bytes per pixel)
 /// @param width - Image width in pixels

@@ -4,7 +4,7 @@ description: 'High-performance color palette extraction from images. Rust core w
 ---
 
 import { CardGrid } from '@astrojs/starlight/components';
-import LanguageCard from '../../components/LanguageCard.astro';
+import LanguageCard from '../../components/LanguageCard.tsx';
 
 **Modern Colorthief** extracts dominant color palettes from images at high speed. The core is a hand-rolled median-cut algorithm in Rust with rayon parallelism, and the same API is exposed across six language bindings.
 
@@ -18,8 +18,11 @@ import LanguageCard from '../../components/LanguageCard.astro';
 	<LanguageCard title="WebAssembly" href="languages/wasm/" logos={['wasm']}>
 		Runs entirely in the browser.
 	</LanguageCard>
-	<LanguageCard title="Java / Kotlin" href="languages/java/" logos={['java', 'kotlin']}>
+	<LanguageCard title="Java" href="languages/java/" logos={['java']}>
 		JNI bindings, Android-compatible.
+	</LanguageCard>
+	<LanguageCard title="Kotlin" href="languages/kotlin/" logos={['kotlin']}>
+		Uses the JVM bindings.
 	</LanguageCard>
 	<LanguageCard title="Ruby" href="languages/ruby/" logos={['ruby']}>
 		`gem install modern_colorthief`

@@ -3,13 +3,28 @@ title: 'Command Line'
 description: 'Use the modern-colorthief CLI to extract colors from the terminal.'
 ---
 
-The Python binding ships a `modern-colorthief` command line interface.
+## Install from source
+
+From the repository root, install either native CLI:
+
+```bash
+cargo install --locked --path crates/cli_cpu
+cargo install --locked --path crates/cli_gpu
+```
+
+The GPU CLI requires a Vulkan loader and a compute-capable Vulkan GPU. It reports an error when hardware Vulkan compute is unavailable.
+
+The Python binding also ships the `modern-colorthief` command.
 
 ## Usage
 
 ```bash
+modern-colorthief-cpu [OPTIONS] FILE
+modern-colorthief-gpu [OPTIONS] FILE
 modern-colorthief [OPTIONS] FILE
 ```
+
+Each command prints one lowercase hex color per line. The Vulkan CLI runs sampling, median cut, and palette deduplication in a compute shader. For the same decoded RGBA pixels and settings, both native CLIs produce the same colors in the same order.
 
 ## Arguments
 
@@ -28,19 +43,19 @@ modern-colorthief [OPTIONS] FILE
 **Dominant color:**
 
 ```bash
-$ modern-colorthief photo.png
-# f0e68c
+$ modern-colorthief-cpu photo.png
+#f0e68c
 ```
 
 **Palette:**
 
 ```bash
-$ modern-colorthief photo.png --palette
-# f0e68c
-# 556b2f
-# 2f4f4f
-# 8b0000
-# fffaf0
+$ modern-colorthief-gpu photo.png --palette
+#f0e68c
+#556b2f
+#2f4f4f
+#8b0000
+#fffaf0
 ```
 
 **Custom quality and count:**

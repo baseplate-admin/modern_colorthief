@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
 import starlight from '@astrojs/starlight';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -35,6 +36,7 @@ export default defineConfig({
         defaultStrategy: 'viewport',
     },
     vite: {
+        plugins: [tailwindcss()],
         define: {
             'import.meta.env.PUBLIC_WEBGPU_REVISION': JSON.stringify(webgpuRevision),
         },
@@ -73,7 +75,7 @@ export default defineConfig({
             logo: { src: './public/favicon.svg', alt: '' },
             favicon: '/favicon.svg',
             components: {
-                Head: './src/components/Head.astro',
+                Head: './src/layouts/StarlightHead.astro',
             },
             editLink: {
                 baseUrl: 'https://github.com/baseplate-admin/modern_colorthief',
@@ -94,7 +96,8 @@ export default defineConfig({
                         { label: 'Python', slug: 'languages/python' },
                         { label: 'Ruby', slug: 'languages/ruby' },
                         { label: 'Node.js', slug: 'languages/nodejs' },
-                        { label: 'Java / Kotlin', slug: 'languages/java' },
+                        { label: 'Java', slug: 'languages/java' },
+                        { label: 'Kotlin', slug: 'languages/kotlin' },
                         { label: 'PHP', slug: 'languages/php' },
                         { label: 'WebAssembly', slug: 'languages/wasm' },
                     ],

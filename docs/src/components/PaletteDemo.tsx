@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import styles from './PaletteDemo.module.css';
 
 type Rgb = [number, number, number];
 
@@ -17,13 +16,6 @@ type WasmGlue = {
 type WasmGpuGlue = {
   default?: (options: { module_or_path: string }) => Promise<unknown>;
   getPaletteGpu?: (
-    pixels: Uint8Array,
-    width: number,
-    height: number,
-    colorCount?: number,
-    quality?: number
-  ) => Promise<Rgb[]>;
-  getPaletteFromPixels?: (
     pixels: Uint8Array,
     width: number,
     height: number,
@@ -106,7 +98,11 @@ async function decodeImage(
     context.drawImage(bitmap, 0, 0);
 
     const { data, width, height } = context.getImageData(0, 0, bitmap.width, bitmap.height);
-    return { pixels: new Uint8Array(data.buffer, data.byteOffset, data.byteLength), width, height };
+    return {
+      pixels: new Uint8Array(data.buffer, data.byteOffset, data.byteLength),
+      width,
+      height,
+    };
   } finally {
     bitmap.close();
   }
@@ -128,6 +124,7 @@ export default function PaletteDemo() {
   const [colors, setColors] = useState<Rgb[]>([]);
   const [copied, setCopied] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  const latestExtraction = useRef(0);
   const urlInput = useRef<HTMLInputElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -136,12 +133,13 @@ export default function PaletteDemo() {
     (async () => {
       const [cpu, gpu] = await Promise.allSettled([loadCpu(), detectWebGpu()]);
       if (cancelled) return;
+      setGpuSupported(gpu.status === 'fulfilled' ? gpu.value : false);
+      if (latestExtraction.current !== 0) return;
       if (cpu.status === 'fulfilled') {
         setStatus({ kind: 'idle', message: 'Ready - drop an image or paste a URL.' });
       } else {
         setStatus({ kind: 'error', message: `Failed to load WASM: ${cpu.reason}` });
       }
-      setGpuSupported(gpu.status === 'fulfilled' ? gpu.value : false);
     })();
     return () => {
       cancelled = true;
@@ -152,6 +150,7 @@ export default function PaletteDemo() {
 
   const extract = useCallback(
     async (image: string | File) => {
+      const extraction = ++latestExtraction.current;
       setStatus({ kind: 'busy', message: 'Extracting palette…' });
       setColors([]);
       try {
@@ -161,7 +160,7 @@ export default function PaletteDemo() {
 
         if (effectiveEngine === 'webgpu') {
           const glue = await loadGpu();
-          const fn = glue.getPaletteGpu ?? glue.getPaletteFromPixels;
+          const fn = glue.getPaletteGpu;
           if (!fn) throw new Error('WebGPU bundle does not expose getPaletteGpu');
           palette = await fn.call(glue, pixels, width, height, 10, 10);
           usedEngine = 'webgpu';
@@ -174,7 +173,7 @@ export default function PaletteDemo() {
           if (gpuSupported) {
             try {
               const glue = await loadGpu();
-              const fn = glue.getPaletteGpu ?? glue.getPaletteFromPixels;
+              const fn = glue.getPaletteGpu;
               if (fn) {
                 palette = await fn.call(glue, pixels, width, height, 10, 10);
                 usedEngine = 'webgpu';
@@ -190,13 +189,18 @@ export default function PaletteDemo() {
           }
         }
 
+        if (extraction !== latestExtraction.current) return;
+        const backend = usedEngine === 'webgpu' ? 'WebGPU' : 'CPU (WASM)';
+        const colorLabel = palette.length === 1 ? 'color' : 'colors';
         setColors(palette);
         setStatus({
           kind: 'idle',
-          message: `${palette.length} colors (${usedEngine}) - click a swatch to copy its hex.`,
+          message: `Image decoded by the browser (Canvas 2D). ${palette.length} ${colorLabel} extracted with ${backend}. Click a swatch to copy its hex.`,
         });
       } catch (error) {
-        setStatus({ kind: 'error', message: `Failed: ${error}` });
+        if (extraction === latestExtraction.current) {
+          setStatus({ kind: 'error', message: `Failed: ${error}` });
+        }
       }
     },
     [effectiveEngine, gpuSupported]
@@ -220,9 +224,9 @@ export default function PaletteDemo() {
         : 'Auto';
 
   return (
-    <div className={styles.root}>
+    <div className="my-6">
       <div
-        className={styles.drop}
+        className="relative cursor-pointer rounded-lg border-2 border-dashed border-(--sl-color-hairline) px-4 py-10 text-center transition-[border-color,background] duration-150 data-[over=true]:border-(--sl-color-accent) data-[over=true]:bg-[color-mix(in_srgb,var(--sl-color-accent)_10%,transparent)]"
         data-over={dragging}
         onDragEnter={(event) => {
           event.preventDefault();
@@ -246,6 +250,7 @@ export default function PaletteDemo() {
       >
         <input
           ref={fileInput}
+          className="absolute inset-0 size-full cursor-pointer opacity-0"
           type="file"
           accept="image/*"
           onChange={(event) => {
@@ -254,13 +259,13 @@ export default function PaletteDemo() {
             event.target.value = '';
           }}
         />
-        <span>
-          Drop an image here, or <strong>browse</strong>
+        <span className="opacity-85">
+          Drop an image here, or <strong className="text-(--sl-color-text-accent)">browse</strong>
         </span>
       </div>
 
       <form
-        className={styles.url}
+        className="mt-3 flex gap-2"
         onSubmit={(event) => {
           event.preventDefault();
           const url = urlInput.current?.value.trim();
@@ -269,17 +274,24 @@ export default function PaletteDemo() {
       >
         <input
           ref={urlInput}
+          className="min-w-0 flex-1 rounded-md border border-(--sl-color-hairline) bg-(--sl-color-bg) px-3 py-[0.55rem] text-[0.9rem] text-(--sl-color-text)"
           type="text"
           placeholder="…or paste an image URL"
           aria-label="Image URL"
         />
-        <button type="submit">Extract</button>
+        <button
+          type="submit"
+          className="cursor-pointer rounded-md border-0 bg-(--sl-color-accent-high) px-4 py-[0.55rem] text-[0.9rem] font-semibold text-(--sl-color-black)"
+        >
+          Extract
+        </button>
       </form>
 
-      <div className={styles.engine}>
-        <label>
+      <div className="mt-3 flex items-center justify-between gap-3 text-[0.85rem]">
+        <label className="inline-flex items-center gap-[0.4rem] opacity-90">
           Engine:{' '}
           <select
+            className="rounded-md border border-(--sl-color-hairline) bg-(--sl-color-bg) px-2 py-[0.35rem] text-[0.85rem] text-(--sl-color-text)"
             value={engine}
             onChange={(event) => setEngine(event.target.value as Engine)}
             disabled={engine === 'webgpu' && gpuSupported === false}
@@ -291,7 +303,7 @@ export default function PaletteDemo() {
             <option value="wasm">WASM (CPU)</option>
           </select>
         </label>
-        <span className={styles.engineNote} title={engineLabel}>
+        <span className="text-[0.8rem] opacity-65" title={engineLabel}>
           {gpuSupported === undefined
             ? 'Checking WebGPU…'
             : gpuSupported
@@ -301,26 +313,28 @@ export default function PaletteDemo() {
       </div>
 
       <p
-        className={styles.status}
+        className="mt-3 min-h-6 text-[0.85rem] opacity-90 data-[kind=error]:text-(--sl-color-red-high)"
         data-kind={status.kind}
         role={status.kind === 'error' ? 'alert' : 'status'}
       >
         {status.message}
       </p>
 
-      <div className={styles.swatches}>
+      <div className="mt-3 flex flex-wrap gap-2">
         {colors.map((color, index) => {
           const hex = toHex(color);
           return (
             <button
               key={`${hex}-${index}`}
               type="button"
-              className={styles.swatch}
+              className="flex h-18 min-w-22.5 flex-[1_1_120px] cursor-pointer items-end rounded-lg border-0 p-2 shadow-[inset_0_0_0_1px_rgb(0_0_0/15%)]"
               style={{ background: `rgb(${color[0]}, ${color[1]}, ${color[2]})` }}
               title={`rgb(${color[0]}, ${color[1]}, ${color[2]})`}
               onClick={() => void copy(index, hex)}
             >
-              <span>{copied === index ? 'copied!' : hex}</span>
+              <span className="rounded bg-black/50 px-[0.4rem] py-[0.15rem] text-[0.78rem] font-(family-name:--sl-font-mono,ui-monospace,monospace) text-white">
+                {copied === index ? 'copied!' : hex}
+              </span>
             </button>
           );
         })}
