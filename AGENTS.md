@@ -29,7 +29,7 @@ High-performance color palette extraction from images. Rust core with bindings f
 9. **GPU**: Vulkan Compute for native (cross-vendor). WebGPU for WASM.
 10. **vite** for bundling/type generation in Node bindings.
 11. **vite-plugin-dts** for type declaration generation.
-12. **uv monorepo** — Root pyproject.toml links to python-bindings.
+12. **Python packaging** — Run uv and Maturin from the Python binding crate directory. The CPU binding keeps its own uv lockfile.
 
 ## Build Commands
 
