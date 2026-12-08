@@ -31,13 +31,13 @@ dependencies {
 }
 
 java {
-    toolchain { languageVersion.set(JavaLanguageVersion.of(26)) }
+    toolchain { languageVersion.set(JavaLanguageVersion.of(25)) }
     withSourcesJar()
     withJavadocJar()
 }
 
 kotlin {
-    jvmToolchain(26)
+    jvmToolchain(25)
 }
 
 kotlin.compilerOptions {
