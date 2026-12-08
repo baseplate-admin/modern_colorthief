@@ -26,7 +26,7 @@ build:
             cd docs
             npm ci
             python scripts/sync_wasm.py
-        # 2. Build the Astro / Starlight docs site
+        # 2. Prerender the TanStack Start docs site
         #    RTD publishes at /<language>/<version>/ (e.g. /en/latest/), so the
         #    base path is baked into asset and link URLs at build time.
         - |
@@ -40,4 +40,4 @@ build:
         - |
             set -e
             mkdir -p "$READTHEDOCS_OUTPUT/html"
-            cp -a docs/dist/. "$READTHEDOCS_OUTPUT/html/"
+            cp -a docs/dist/client/. "$READTHEDOCS_OUTPUT/html/"

@@ -3,6 +3,8 @@ title: 'Command Line'
 description: 'Use the modern-colorthief CLI to extract colors from the terminal.'
 ---
 
+import { Callout } from 'fumadocs-ui/components/callout';
+
 ## Download a native executable
 
 Choose the CPU or GPU asset for your OS and architecture from the [GitHub releases](https://github.com/baseplate-admin/modern_colorthief/releases). On Windows, run the downloaded `.exe`. On Linux or macOS, extract the `.tar.gz` and run `./modern-colorthief-cpu` or `./modern-colorthief-gpu`.
@@ -68,6 +70,8 @@ $ modern-colorthief-gpu photo.png --palette
 $ modern-colorthief photo.jpg --palette --quality 5 --count 8
 ```
 
-:::tip
+<Callout type="info">
+
 Use `--quality 1` for the most accurate results when color precision matters.
-:::
+
+</Callout>

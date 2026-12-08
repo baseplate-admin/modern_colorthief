@@ -4,28 +4,36 @@
     "version": "0.3.0",
     "private": true,
     "scripts": {
-        "dev": "astro dev",
-        "start": "astro dev",
-        "build": "astro build",
-        "preview": "astro preview",
-        "astro": "astro",
-        "wasm:sync": "python scripts/sync_wasm.py"
+        "dev": "rsbuild dev",
+        "start": "npm run dev",
+        "build": "rsbuild build",
+        "preview": "node scripts/preview.mjs",
+        "wasm:sync": "python scripts/sync_wasm.py",
+        "check": "tsc --noEmit"
     },
     "dependencies": {
-        "@astrojs/react": "^7.1.9",
-        "@astrojs/starlight": "^0.43.1",
-        "astro": "^7.4.12",
+        "@rsbuild/core": "^2.3.8",
+        "@rsbuild/plugin-react": "^2.1.1",
+        "@tailwindcss/postcss": "^4.3.5",
+        "@tanstack/react-router": "^1.171.0",
+        "@tanstack/react-start": "^1.170.1",
+        "@types/mdx": "^2.0.14",
+        "fumadocs-core": "^16.20.0",
+        "fumadocs-ui": "^16.20.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1"
     },
     "devDependencies": {
-        "@tailwindcss/vite": "^4.3.5",
+        "@mdx-js/loader": "^3.1.1",
+        "@mdx-js/mdx": "^3.1.1",
         "@types/node": "^26.6.6",
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@webgpu/types": "^0.1.74",
+        "gray-matter": "^4.0.3",
         "oxlint": "^1.95.0",
         "prettier": "^3.7.4",
+        "sirv": "^3.0.2",
         "tailwindcss": "^4.3.5",
         "typescript": "^7.0.2"
     }

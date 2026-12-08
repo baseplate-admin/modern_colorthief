@@ -3,7 +3,9 @@ title: 'Installation'
 description: 'Install Modern Colorthief for Python, Ruby, Node.js, Java, PHP, or WebAssembly.'
 ---
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
+import { Callout } from 'fumadocs-ui/components/callout';
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
 import InstallationTabs from '../../components/InstallationTabs.tsx';
 
 Modern Colorthief ships a binding for six languages. Each one installs through the host language's normal package manager.
@@ -16,13 +18,15 @@ Modern Colorthief ships a binding for six languages. Each one installs through t
 ## Install by language
 
 <InstallationTabs>
-<Tabs>
+<Tabs items={["Python", "Ruby", "Node.js", "Java / Kotlin", "PHP", "WebAssembly"]}>
 
-<TabItem label="Python">
+<Tab value="Python">
 
-:::tip
+<Callout type="info">
+
 `uv` resolves and installs dependencies up to 10× faster than pip.
-:::
+
+</Callout>
 
 ```bash
 pip install modern_colorthief
@@ -43,17 +47,17 @@ import modern_colorthief
 print(modern_colorthief.__version__)
 ```
 
-</TabItem>
+</Tab>
 
-<TabItem label="Ruby">
+<Tab value="Ruby">
 
 ```bash
 gem install modern_colorthief
 ```
 
-</TabItem>
+</Tab>
 
-<TabItem label="Node.js">
+<Tab value="Node.js">
 
 ```bash
 npm install @modern_colorthief/native
@@ -61,15 +65,15 @@ npm install @modern_colorthief/native
 
 The npm package ships prebuilt native libraries, so installation requires no local Rust build.
 
-</TabItem>
+</Tab>
 
-<TabItem label="Java / Kotlin">
+<Tab value="Java / Kotlin">
 
 Download the JAR from the [GitHub Releases](https://github.com/baseplate-admin/modern_colorthief/releases) and add it to your classpath, or declare it as a Maven / Gradle dependency. Targets Java 25 and is Android-compatible. See the [Java guide](../languages/java/) or [Kotlin guide](../languages/kotlin/) for examples.
 
-</TabItem>
+</Tab>
 
-<TabItem label="PHP">
+<Tab value="PHP">
 
 Build and install as a PHP extension, then enable it in `php.ini`:
 
@@ -77,9 +81,9 @@ Build and install as a PHP extension, then enable it in `php.ini`:
 extension=modern_colorthief.so
 ```
 
-</TabItem>
+</Tab>
 
-<TabItem label="WebAssembly">
+<Tab value="WebAssembly">
 
 ```bash
 npm install @modern_colorthief/wasm
@@ -87,11 +91,13 @@ npm install @modern_colorthief/wasm
 
 The WASM binding runs entirely in the browser or on a WASM runtime - no native toolchain required.
 
-</TabItem>
+</Tab>
 
 </Tabs>
 </InstallationTabs>
 
-:::note
+<Callout type="info">
+
 If you hit platform-specific build errors when installing from source, make sure you have a C compiler and the latest Rust toolchain installed. Prebuilt wheels and binaries cover most common platforms.
-:::
+
+</Callout>

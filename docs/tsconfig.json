@@ -1,9 +1,15 @@
 {
-    "extends": "astro/tsconfigs/strict",
-    "include": [".astro/types.d.ts", "**/*"],
-    "exclude": ["dist"],
     "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["ES2022", "DOM", "DOM.Iterable"],
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
         "jsx": "react-jsx",
-        "jsxImportSource": "react"
-    }
+        "strict": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "types": ["@webgpu/types", "node"],
+        "paths": { "@/*": ["./src/*"] }
+    },
+    "include": ["src", "rsbuild.config.ts"]
 }

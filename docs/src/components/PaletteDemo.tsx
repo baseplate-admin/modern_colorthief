@@ -26,7 +26,7 @@ type WasmGpuGlue = {
 
 type Engine = 'wasm' | 'webgpu' | 'auto';
 
-const BASE = import.meta.env.BASE_URL;
+const BASE = import.meta.env.PUBLIC_DOCS_BASE;
 const WASM_MODULE = BASE + 'wasm/modern_colorthief_wasm.js';
 const WEBGPU_BUNDLE = BASE + 'wasm-webgpu/modern_colorthief_webgpu';
 const WEBGPU_REVISION = '?v=' + import.meta.env.PUBLIC_WEBGPU_REVISION;
@@ -38,7 +38,7 @@ let gpuGlue: Promise<WasmGpuGlue> | undefined;
 let webgpuAvailable: boolean | undefined;
 
 function loadCpu(): Promise<WasmGlue> {
-    cpuGlue ??= import(/* @vite-ignore */ WASM_MODULE).then(async (mod: WasmGlue) => {
+    cpuGlue ??= import(/* webpackIgnore: true */ WASM_MODULE).then(async (mod: WasmGlue) => {
         await mod.default?.();
         return mod;
     });
@@ -46,7 +46,7 @@ function loadCpu(): Promise<WasmGlue> {
 }
 
 function loadGpu(): Promise<WasmGpuGlue> {
-    gpuGlue ??= import(/* @vite-ignore */ WASM_GPU_MODULE).then(async (mod: WasmGpuGlue) => {
+    gpuGlue ??= import(/* webpackIgnore: true */ WASM_GPU_MODULE).then(async (mod: WasmGpuGlue) => {
         await mod.default?.({ module_or_path: WASM_GPU_BINARY });
         return mod;
     });

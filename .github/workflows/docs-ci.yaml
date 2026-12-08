@@ -13,6 +13,11 @@ on:
       - '.github/workflows/docs-ci.yaml'
       - '.readthedocs.yml'
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy to GitHub Pages
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,6 +39,20 @@ jobs:
         working-directory: docs
         run: npm ci
 
+      - name: Build WASM demo bundles
+        if: github.event_name != 'pull_request'
+        working-directory: docs
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-pack --locked
+          npm run wasm:sync
+
+      - name: Build static site
+        working-directory: docs
+        env:
+          DOCS_BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm run build
+
       - name: Lint (Oxlint + Prettier)
         working-directory: docs
         run: |
@@ -42,16 +61,32 @@ jobs:
 
       - name: Type-check (TypeScript 7)
         working-directory: docs
-        run: |
-          npx --no-install astro sync
-          npx --no-install tsc --noEmit
-
-      - name: Build site
-        working-directory: docs
-        run: npm run build
+        run: npm run check
 
       - name: Regenerate llms (dry-run check)
         run: python docs/scripts/generate_llms.py --check
 
       - name: Regenerate per-language llms (dry-run check)
         run: python docs/scripts/generate_llms_per_lang.py --check
+
+      - name: Upload Pages artifact
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs/dist/client
+
+  deploy:
+    name: Deploy docs to GitHub Pages
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    needs: docs-check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
