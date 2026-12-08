@@ -3,6 +3,12 @@ title: 'Command Line'
 description: 'Use the modern-colorthief CLI to extract colors from the terminal.'
 ---
 
+## Install a wheel
+
+Download the CPU or GPU CLI wheel for your platform from the [GitHub releases](https://github.com/baseplate-admin/modern_colorthief/releases). Install the downloaded file with `python -m pip install <wheel-file>`. The CPU wheel installs `modern-colorthief-cpu` and the GPU wheel installs `modern-colorthief-gpu`.
+
+The GPU CLI requires a Vulkan loader and a compute-capable Vulkan GPU. It reports an error when hardware Vulkan compute is unavailable.
+
 ## Install from source
 
 From the repository root, install either native CLI:
@@ -11,8 +17,6 @@ From the repository root, install either native CLI:
 cargo install --locked --path crates/cli_cpu
 cargo install --locked --path crates/cli_gpu
 ```
-
-The GPU CLI requires a Vulkan loader and a compute-capable Vulkan GPU. It reports an error when hardware Vulkan compute is unavailable.
 
 The Python binding also ships the `modern-colorthief` command.
 

@@ -1,32 +1,32 @@
 {
-  "name": "modern-colorthief-docs",
-  "type": "module",
-  "version": "0.3.0",
-  "private": true,
-  "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro",
-    "wasm:sync": "python scripts/sync_wasm.py"
-  },
-  "dependencies": {
-    "@astrojs/react": "^7.1.9",
-    "@astrojs/starlight": "^0.43.1",
-    "astro": "^7.4.12",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@webgpu/types": "^0.1.74",
-    "oxlint": "^1.95.0",
-    "prettier": "^3.7.4",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
-  }
+    "name": "modern-colorthief-docs",
+    "type": "module",
+    "version": "0.3.0",
+    "private": true,
+    "scripts": {
+        "dev": "astro dev",
+        "start": "astro dev",
+        "build": "astro build",
+        "preview": "astro preview",
+        "astro": "astro",
+        "wasm:sync": "python scripts/sync_wasm.py"
+    },
+    "dependencies": {
+        "@astrojs/react": "^7.1.9",
+        "@astrojs/starlight": "^0.43.1",
+        "astro": "^7.4.12",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.3.5",
+        "@types/node": "^26.6.6",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
+        "@webgpu/types": "^0.1.74",
+        "oxlint": "^1.95.0",
+        "prettier": "^3.7.4",
+        "tailwindcss": "^4.3.5",
+        "typescript": "^7.0.2"
+    }
 }
