@@ -5,6 +5,8 @@ description: 'Performance comparison of modern_colorthief vs. colorthief and fas
 
 This page compares the execution time of `modern_colorthief` (Rust) against the original `colorthief` (pure Python) and `fast_colorthief` (C++).
 
+The standalone benchmark project and Python benchmark example were removed to keep benchmark-only dependencies out of the repository’s dependency security scans. The results and reproducible script are kept here. The last commit containing the standalone files was [`849d398`](https://github.com/baseplate-admin/modern_colorthief/commit/849d398e4caf20f09c7ee9da9e5cbf21e62c7172).
+
 ## Reproducible script
 
 Save the script as `benchmark.py` and run `python benchmark.py path/to/image.jpg` in an environment with `colorthief`, `fast_colorthief`, and `modern-colorthief` installed.
