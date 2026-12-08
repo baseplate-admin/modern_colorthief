@@ -3,9 +3,13 @@ title: 'Python'
 description: 'Use Modern Colorthief from Python: file paths, bytes, BytesIO, and Pillow images.'
 ---
 
-:::info
+import { Callout } from 'fumadocs-ui/components/callout';
+
+<Callout type="info">
+
 Package: `modern_colorthief` · Install: `pip install modern_colorthief`
-:::
+
+</Callout>
 
 Python is the reference binding. Pillow handles image decoding transparently at the Python layer - Rust always receives raw RGBA bytes.
 
@@ -27,9 +31,11 @@ palette = modern_colorthief.get_palette("photo.jpg", color_count=10)
 
 ## Bytes / BytesIO
 
-:::since 0.4.0
+<Callout type="info" title="Since 0.4.0">
+
 Support for `bytes` and `io.BytesIO` input.
-:::
+
+</Callout>
 
 ```python
 import io
@@ -75,9 +81,11 @@ color   = modern_colorthief.get_color(buf)
 palette = modern_colorthief.get_palette(buf)
 ```
 
-:::note
+<Callout type="info">
+
 `modern_colorthief` has no hard dependency on Pillow or NumPy. They're only needed when you want to pre-process an image before handing it to the library.
-:::
+
+</Callout>
 
 ## Raw RGBA pixels
 

@@ -1,0 +1,22 @@
+{
+    "pages": [
+        "---Introduction---",
+        "index",
+        "installation",
+        "quickstart",
+        "demo",
+        "---Language Guides---",
+        "...languages",
+        "---GPU---",
+        "webgpu",
+        "---Reference---",
+        "api",
+        "cli",
+        "differences",
+        "benchmarks",
+        "mmcq",
+        "llms",
+        "roadmaps",
+        "license"
+    ]
+}

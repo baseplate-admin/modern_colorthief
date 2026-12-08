@@ -1,6 +1,8 @@
-# astro
+# Build output
 dist/
 .astro/
+src/routeTree.gen.ts
+public/wasm-webgpu/
 
 # dependencies
 node_modules/

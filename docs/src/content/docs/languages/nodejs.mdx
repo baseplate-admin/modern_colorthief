@@ -3,9 +3,13 @@ title: 'Node.js'
 description: 'Use Modern Colorthief from Node.js, Deno, or Bun.'
 ---
 
-:::info
+import { Callout } from 'fumadocs-ui/components/callout';
+
+<Callout type="info">
+
 Package: `@modern_colorthief/native` · Install: `npm install @modern_colorthief/native`
-:::
+
+</Callout>
 
 Node.js bindings use [napi-rs](https://napi.rs/). The binding accepts raw RGBA pixel buffers - use [Sharp](https://sharp.pixelplumbing.com/) (or any other decoder) to read the image first. Works on Node.js, Deno, and Bun.
 

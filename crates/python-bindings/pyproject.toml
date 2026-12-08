@@ -15,7 +15,7 @@ dynamic = ["version"]
 
 [project.urls]
 homepage = "https://github.com/baseplate-admin/modern_colorthief"
-documentation = "https://modern-colorthief.readthedocs.io"
+documentation = "https://baseplate-admin.github.io/modern_colorthief/"
 repository = "https://github.com/baseplate-admin/modern_colorthief"
 
 [project.scripts]

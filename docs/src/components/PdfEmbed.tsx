@@ -6,7 +6,7 @@ type Props = {
 };
 
 export default function PdfEmbed({ src, title, height = 'min(85vh, 900px)' }: Props) {
-    const href = import.meta.env.BASE_URL + src.replace(/^\.?\//, '');
+    const href = import.meta.env.PUBLIC_DOCS_BASE + src.replace(/^\.?\//, '');
 
     return (
         <figure className="my-6">

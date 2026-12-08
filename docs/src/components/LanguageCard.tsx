@@ -8,13 +8,13 @@ type Props = {
 };
 
 export default function LanguageCard({ title, href, logos, children }: Props) {
-    const base = import.meta.env.BASE_URL;
+    const base = import.meta.env.PUBLIC_DOCS_BASE;
     return (
         <a
-            className="card flex flex-col gap-3 p-5 text-(--sl-color-text) no-underline hover:border-(--sl-color-gray-4) hover:bg-(--docs-hover)"
+            className="not-prose flex flex-col gap-3 rounded-xl border bg-fd-card p-5 text-fd-card-foreground no-underline hover:bg-fd-accent"
             href={base + href}
         >
-            <span className="flex items-center gap-3 text-(length:--sl-text-h4) text-(--sl-color-white)">
+            <span className="flex items-center gap-3 text-base">
                 <span className="flex items-center gap-2">
                     {logos.map((logo) => (
                         <img

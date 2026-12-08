@@ -29,7 +29,7 @@ Modern Colorthief publishes [`llms.txt`](https://llmstxt.org/) files so that LLM
 ```text
 You are helping a developer use the modern_colorthief library.
 Read the API reference here before answering:
-https://modern-colorthief.readthedocs.io/en/latest/llms.txt
+https://baseplate-admin.github.io/modern_colorthief/llms.txt
 ```
 
 ### In Cursor / Windsurf rules
@@ -38,17 +38,17 @@ Add to `.cursorrules` or `.windsurfrules`:
 
 ```text
 For modern_colorthief API details, fetch:
-https://modern-colorthief.readthedocs.io/en/latest/llms-python.txt
+https://baseplate-admin.github.io/modern_colorthief/llms-python.txt
 ```
 
 ### In a RAG pipeline
 
 ```python
 import requests
-resp = requests.get("https://modern-colorthief.readthedocs.io/en/latest/llms-full.txt")
+resp = requests.get("https://baseplate-admin.github.io/modern_colorthief/llms-full.txt")
 docs_text = resp.text  # use as context
 ```
 
 ## Regeneration
 
-Read the Docs regenerates these files from the checked-out binding source and manifests during each build. The links above serve the API reference for this docs version.
+The Docs workflow checks these files against the binding source and manifests before publishing them to GitHub Pages.

@@ -2,8 +2,9 @@
     "plugins": ["typescript"],
     "ignorePatterns": [
         "dist/**",
-        "node_modules/**",
         ".astro/**",
+        "node_modules/**",
+        "src/routeTree.gen.ts",
         "public/wasm/**",
         "public/wasm-webgpu/**"
     ],

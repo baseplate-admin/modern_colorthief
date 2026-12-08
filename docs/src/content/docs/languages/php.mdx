@@ -3,9 +3,13 @@ title: 'PHP'
 description: 'Use Modern Colorthief from PHP via the modern_colorthief extension.'
 ---
 
-:::info
+import { Callout } from 'fumadocs-ui/components/callout';
+
+<Callout type="info">
+
 Extension: `modern_colorthief` · Build from source and enable in `php.ini`
-:::
+
+</Callout>
 
 PHP bindings use the `ext-php-rs` crate. GD (or Imagick) handles image decoding if you want file-path convenience; otherwise pass a raw RGBA `array` or `string` of bytes.
 

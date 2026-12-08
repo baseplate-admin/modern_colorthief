@@ -3,9 +3,13 @@ title: 'WebAssembly'
 description: 'Use Modern Colorthief in the browser or any WASM runtime.'
 ---
 
-:::info
+import { Callout } from 'fumadocs-ui/components/callout';
+
+<Callout type="info">
+
 Package: `@modern_colorthief/wasm` · Install: `npm install @modern_colorthief/wasm`
-:::
+
+</Callout>
 
 The WASM binding is compiled with `wasm-bindgen` and runs anywhere WebAssembly runs - browsers, Deno, Bun, or Node.js. Image decoding is handled by the browser (Canvas API, `createImageBitmap`); the Rust core receives raw RGBA bytes.
 
@@ -64,8 +68,8 @@ const palette = await getPaletteFromPixels(pixels, 10, 10, 5, 1);
 
 ## Try it live
 
-The [live demo](../demo/) runs this exact binding in your browser. Drop an image or paste a URL and the palette is computed with no server round-trip.
+The [live demo](../../demo/) runs this exact binding in your browser. Drop an image or paste a URL and the palette is computed with no server round-trip.
 
 ## GPU-accelerated version
 
-[`@modern_colorthief/wasm-gpu`](../webgpu/) offloads chunk-mean computation to a WebGPU compute shader. Median-cut clustering and deduplication still run on the CPU thread.
+[`@modern_colorthief/wasm-gpu`](../../webgpu/) offloads chunk-mean computation to a WebGPU compute shader. Median-cut clustering and deduplication still run on the CPU thread.
