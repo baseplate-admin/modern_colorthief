@@ -5,19 +5,23 @@ description: 'Performance comparison of modern_colorthief vs. colorthief and fas
 
 This page compares the execution time of `modern_colorthief` (Rust) against the original `colorthief` (pure Python) and `fast_colorthief` (C++).
 
+The standalone benchmark project and Python benchmark example were removed to keep benchmark-only dependencies out of the repository’s dependency security scans. The results and reproducible script are kept here. The last commit containing the standalone files was [`849d398`](https://github.com/baseplate-admin/modern_colorthief/commit/849d398e4caf20f09c7ee9da9e5cbf21e62c7172).
+
 ## Reproducible script
 
+Save the script as `benchmark.py` and run `python benchmark.py path/to/image.jpg` in an environment with `colorthief`, `fast_colorthief`, and `modern-colorthief` installed.
+
 ```python
-import os
+import argparse
 import timeit
-from pathlib import Path
 
 from colorthief import ColorThief
 from fast_colorthief import get_dominant_color, get_palette as f_get_palette
 from modern_colorthief import get_color, get_palette
 
-BASE_DIR = Path(__file__).resolve().parent
-path = os.path.join(BASE_DIR, "test.jpg")
+parser = argparse.ArgumentParser(description="Compare color extraction performance.")
+parser.add_argument("image", help="Path to the image to benchmark")
+path = parser.parse_args().image
 
 # --- Extracting Color ---
 start = timeit.default_timer()
