@@ -2,9 +2,8 @@ name: Native CLI
 
 on:
   push:
-    branches: [main, master]
-    tags: ['*']
-    paths: &cli-paths
+  pull_request:
+    paths:
       - 'crates/cli_*/**'
       - 'crates/core/**'
       - 'crates/core_cpu/**'
@@ -12,8 +11,6 @@ on:
       - 'Cargo.toml'
       - 'Cargo.lock'
       - '.github/workflows/cli-ci.yaml'
-  pull_request:
-    paths: *cli-paths
   workflow_dispatch:
 
 permissions:
@@ -52,13 +49,20 @@ jobs:
           binary_dir="target/$CLI_TARGET/release"
           mkdir -p dist
           for binary in modern-colorthief-cpu modern-colorthief-gpu; do
+            asset_name="$binary-$CLI_TARGET"
+            if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+              asset_name="cli-${binary#modern-colorthief-}-preview-${GITHUB_SHA:0:12}"
+              if [[ "$RUNNER_OS" != Windows ]]; then
+                asset_name="$asset_name-$CLI_TARGET"
+              fi
+            fi
             if [[ "$RUNNER_OS" == Windows ]]; then
-              asset="dist/$binary-$CLI_TARGET.exe"
+              asset="dist/$asset_name.exe"
               cp "$binary_dir/$binary.exe" "$asset"
               "$asset" --help
             else
               "$binary_dir/$binary" --help
-              tar -czf "dist/$binary-$CLI_TARGET.tar.gz" -C "$binary_dir" "$binary"
+              tar -czf "dist/$asset_name.tar.gz" -C "$binary_dir" "$binary"
             fi
           done
       - uses: actions/upload-artifact@v7
