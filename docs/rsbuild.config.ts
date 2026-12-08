@@ -30,6 +30,9 @@ const pages = globSync('**/*.mdx', { cwd: contentDir }).map((file) => {
 });
 
 export default defineConfig({
+    environments: {
+        client: { output: { sourceMap: { js: 'source-map', css: true } } },
+    },
     server: {
         port: 3000,
         base,

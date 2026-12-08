@@ -25,7 +25,6 @@ The CPU WASM assets are committed. To build both demo engines from source, insta
 
 ## Deploy to GitHub Pages
 
-1. In **Settings ? Pages**, select **GitHub Actions** as the source.
-2. Open **Actions ? Docs**, select **Run workflow**, and enable **Deploy to GitHub Pages**.
+With **GitHub Actions** selected under **Settings ? Pages**, the Docs workflow publishes changes from the default branch. To deploy manually, open **Actions ? Docs ? Run workflow** on the default branch and enable **Deploy to GitHub Pages**.
 
-The workflow builds both WASM demo engines and publishes `dist/client/` under the repository path. See [GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+The workflow builds both WASM demo engines and publishes `dist/client/`, including JavaScript and CSS source maps. See [GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
