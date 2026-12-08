@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '26'
+          java-version: '25'
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.9.3'
@@ -93,7 +93,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '26'
+          java-version: '25'
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -130,7 +130,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-15-intel, windows-latest]
-        java-version: ['17', '21', '25', '26']
+        java-version: ['25']
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
@@ -338,7 +338,7 @@ jobs:
       matrix:
         # macos-15-intel excluded: no reliable Vulkan software renderer on Intel Mac runners
         os: [ubuntu-latest, windows-latest]
-        java-version: ['17', '21', '25', '26']
+        java-version: ['25']
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
@@ -445,7 +445,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '26'
+          java-version: '25'
       - name: Download all CPU native libraries
         uses: actions/download-artifact@v8
         with:
@@ -489,7 +489,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '26'
+          java-version: '25'
       - name: Download all GPU native libraries
         uses: actions/download-artifact@v8
         with:

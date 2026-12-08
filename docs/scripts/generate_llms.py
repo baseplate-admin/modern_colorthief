@@ -392,7 +392,7 @@ val palette = Colorthief.getPalette(pixels, 1, 1, 5, 1)
 val color = Colorthief.getColor(pixels, 1, 1, 1)
 ```
 
-Tested against Java 26. Android compatible.
+Tested against Java 25. Android compatible.
 
 ## Ruby Binding
 
