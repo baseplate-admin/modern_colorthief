@@ -29,9 +29,9 @@ import sharp from 'sharp';
 import { getPalette, getColor } from '@modern_colorthief/native';
 
 const { data, info } = await sharp('photo.jpg')
-  .raw()
-  .ensureAlpha()
-  .toBuffer({ resolveWithObject: true });
+    .raw()
+    .ensureAlpha()
+    .toBuffer({ resolveWithObject: true });
 const pixels = new Uint8Array(data);
 
 const palette = await getPalette(pixels, info.width, info.height, 10, 10);
@@ -46,10 +46,10 @@ import { getPalette } from '@modern_colorthief/native';
 // 10×10 solid red: 100 pixels × 4 bytes
 const pixels = new Uint8Array(400);
 for (let i = 0; i < 100; i++) {
-  pixels[i * 4] = 255; // R
-  pixels[i * 4 + 1] = 0; // G
-  pixels[i * 4 + 2] = 0; // B
-  pixels[i * 4 + 3] = 255; // A
+    pixels[i * 4] = 255; // R
+    pixels[i * 4 + 1] = 0; // G
+    pixels[i * 4 + 2] = 0; // B
+    pixels[i * 4 + 3] = 255; // A
 }
 const palette = await getPalette(pixels, 10, 10, 5, 1);
 // → [[255, 0, 0], …]

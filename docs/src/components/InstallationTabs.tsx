@@ -3,13 +3,16 @@ import type { CSSProperties, ReactNode } from 'react';
 // Match the order of the Starlight installation tabs.
 const logos = ['python', 'ruby', 'nodejs', 'java', 'kotlin', 'php', 'wasm'];
 const icons = Object.fromEntries(
-  logos.map((logo) => [`--${logo}`, `url("${import.meta.env.BASE_URL}language-logos/${logo}.svg")`])
+    logos.map((logo) => [
+        `--${logo}`,
+        `url("${import.meta.env.BASE_URL}language-logos/${logo}.svg")`,
+    ])
 ) as CSSProperties;
 
 export default function InstallationTabs({ children }: { children: ReactNode }) {
-  return (
-    <div
-      className={`
+    return (
+        <div
+            className={`
               **:[[role=tab]]:before:size-5
               **:[[role=tab]]:before:flex-none
               **:[[role=tab]]:before:[background:var(--tab-logo)_center/contain_no-repeat]
@@ -21,9 +24,9 @@ export default function InstallationTabs({ children }: { children: ReactNode }) 
               [&_.tab:nth-child(5)_[role=tab]]:[--tab-logo:var(--php)]
               [&_.tab:nth-child(6)_[role=tab]]:[--tab-logo:var(--wasm)]
       `}
-      style={icons}
-    >
-      {children}
-    </div>
-  );
+            style={icons}
+        >
+            {children}
+        </div>
+    );
 }

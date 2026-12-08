@@ -1,0 +1,86 @@
+name: Native CLI
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['*']
+    paths: &cli-paths
+      - 'crates/cli_*/**'
+      - 'crates/core/**'
+      - 'crates/core_cpu/**'
+      - 'crates/core_gpu/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/cli-ci.yaml'
+  pull_request:
+    paths: *cli-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  binaries:
+    name: CLI binaries (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+          - runner: macos-latest
+            target: aarch64-apple-darwin
+          - runner: windows-latest
+            target: x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build native commands
+        run: cargo build --locked --release --target ${{ matrix.target }} -p modern-colorthief-cli-cpu -p modern-colorthief-cli-gpu
+      - name: Smoke-test and package native commands
+        shell: bash
+        env:
+          CLI_TARGET: ${{ matrix.target }}
+        run: |
+          binary_dir="target/$CLI_TARGET/release"
+          mkdir -p dist
+          for binary in modern-colorthief-cpu modern-colorthief-gpu; do
+            if [[ "$RUNNER_OS" == Windows ]]; then
+              asset="dist/$binary-$CLI_TARGET.exe"
+              cp "$binary_dir/$binary.exe" "$asset"
+              "$asset" --help
+            else
+              "$binary_dir/$binary" --help
+              tar -czf "dist/$binary-$CLI_TARGET.tar.gz" -C "$binary_dir" "$binary"
+            fi
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cli-binaries-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Attach CLI executables to GitHub release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: binaries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: cli-binaries-*
+          merge-multiple: true
+          path: dist
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*
+          fail_on_unmatched_files: true
