@@ -7,17 +7,19 @@ This page compares the execution time of `modern_colorthief` (Rust) against the 
 
 ## Reproducible script
 
+Save the script as `benchmark.py` and run `python benchmark.py path/to/image.jpg` in an environment with `colorthief`, `fast_colorthief`, and `modern-colorthief` installed.
+
 ```python
-import os
+import argparse
 import timeit
-from pathlib import Path
 
 from colorthief import ColorThief
 from fast_colorthief import get_dominant_color, get_palette as f_get_palette
 from modern_colorthief import get_color, get_palette
 
-BASE_DIR = Path(__file__).resolve().parent
-path = os.path.join(BASE_DIR, "test.jpg")
+parser = argparse.ArgumentParser(description="Compare color extraction performance.")
+parser.add_argument("image", help="Path to the image to benchmark")
+path = parser.parse_args().image
 
 # --- Extracting Color ---
 start = timeit.default_timer()
