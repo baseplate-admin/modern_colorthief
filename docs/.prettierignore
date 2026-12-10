@@ -1,5 +1,7 @@
 dist
 node_modules
+next-env.d.ts
+*.tsbuildinfo
 public/wasm
 public/wasm-webgpu
 public/pdfs

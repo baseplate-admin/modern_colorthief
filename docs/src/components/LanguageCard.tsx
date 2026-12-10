@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { base } from '../base';
 
 type Props = {
     title: string;
@@ -8,7 +9,6 @@ type Props = {
 };
 
 export default function LanguageCard({ title, href, logos, children }: Props) {
-    const base = import.meta.env.PUBLIC_DOCS_BASE;
     return (
         <a
             className="not-prose flex flex-col gap-3 rounded-xl border bg-fd-card p-5 text-fd-card-foreground no-underline hover:bg-fd-accent"

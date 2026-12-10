@@ -7,7 +7,9 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 ## Download a native executable
 
-Choose the CPU or GPU asset for your OS and architecture from the [GitHub releases](https://github.com/baseplate-admin/modern_colorthief/releases). On Windows, run the downloaded `.exe`. On Linux or macOS, extract the `.tar.gz` and run `./modern-colorthief-cpu` or `./modern-colorthief-gpu`.
+Choose the CPU or GPU asset for your OS and architecture from [GitHub releases](https://github.com/baseplate-admin/modern_colorthief/releases). On Windows, run the downloaded `.exe`. On macOS, extract the `.tar.gz` and run `./modern-colorthief-cpu` or `./modern-colorthief-gpu`. On Linux, choose a package for your distribution or extract the archive.
+
+Linux releases also include `.deb` packages for Ubuntu/Debian and `.rpm` packages for Fedora-family distributions. Arch users can build both commands from the versioned [PKGBUILD](https://github.com/baseplate-admin/modern_colorthief/blob/master/packaging/arch/PKGBUILD) with `makepkg -si`.
 
 The GPU CLI requires a Vulkan loader and a compute-capable Vulkan GPU. It reports an error when hardware Vulkan compute is unavailable.
 

@@ -85,7 +85,7 @@ jobs:
           (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy))
         uses: actions/upload-pages-artifact@v5
         with:
-          path: docs/dist/client
+          path: docs/out
 
   deploy:
     name: Deploy docs to GitHub Pages

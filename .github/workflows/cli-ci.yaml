@@ -65,6 +65,29 @@ jobs:
               tar -czf "dist/$asset_name.tar.gz" -C "$binary_dir" "$binary"
             fi
           done
+      - name: Package Debian and RPM builds
+        if: startsWith(matrix.target, 'x86_64-unknown-linux-gnu') || startsWith(matrix.target, 'aarch64-unknown-linux-gnu')
+        shell: bash
+        env:
+          CLI_TARGET: ${{ matrix.target }}
+        run: |
+          cargo install cargo-deb --version 3.8.0 --locked
+          cargo install cargo-generate-rpm --version 0.21.1 --locked
+          mkdir -p dist
+          for variant in cpu gpu; do
+            package="modern-colorthief-cli-$variant"
+            binary="modern-colorthief-$variant"
+            asset_name="$binary-$CLI_TARGET"
+            if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+              asset_name="cli-$variant-preview-${GITHUB_SHA:0:12}-$CLI_TARGET"
+            fi
+            cargo deb --no-build --target "$CLI_TARGET" --package "$package" \
+              --output "dist/$asset_name.deb"
+            cargo generate-rpm --target "$CLI_TARGET" -p "crates/cli_$variant"
+            rpm_file=$(find "target/$CLI_TARGET/generate-rpm" -maxdepth 1 -name '*.rpm' -print -quit)
+            test -n "$rpm_file"
+            cp "$rpm_file" "dist/$asset_name.rpm"
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: cli-binaries-${{ matrix.target }}
