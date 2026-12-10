@@ -6,10 +6,9 @@ members = [
     "crates/cli_gpu",
     "crates/core_cpu",
     "crates/core_gpu",
-    "crates/core_webgpu",
     "crates/python-bindings",
     "crates/wasm-bindings",
-    "crates/wasm-bindings-webgpu",
+    "crates/wasm-bindings-gpu",
     "crates/node-bindings",
     "crates/node-bindings-gpu",
     "crates/jvm-bindings",
@@ -35,7 +34,6 @@ description = "High-performance color palette extraction from images (median cut
 modern-colorthief-core = { path = "crates/core" }
 modern-colorthief-core-cpu = { path = "crates/core_cpu" }
 modern-colorthief-core-gpu = { path = "crates/core_gpu" }
-modern-colorthief-core-webgpu = { path = "crates/core_webgpu" }
 
 # Parallelism
 rayon = "1.10"

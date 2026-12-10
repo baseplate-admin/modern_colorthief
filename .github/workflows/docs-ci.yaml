@@ -6,10 +6,14 @@ on:
     paths:
       - 'docs/**'
       - '.github/workflows/docs-ci.yaml'
+      - 'crates/core_gpu/src/shader.wgsl'
+      - 'crates/wasm-bindings-gpu/**'
   pull_request:
     paths:
       - 'docs/**'
       - '.github/workflows/docs-ci.yaml'
+      - 'crates/core_gpu/src/shader.wgsl'
+      - 'crates/wasm-bindings-gpu/**'
   workflow_dispatch:
     inputs:
       deploy:

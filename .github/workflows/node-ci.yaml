@@ -6,7 +6,6 @@ on:
     tags: ['*']
     paths:
       - 'crates/node-bindings/**'
-      - 'crates/core_webgpu/**'
       - 'crates/core_cpu/**'
       - 'crates/core/**'
       - '.github/workflows/node-ci.yaml'
@@ -14,7 +13,6 @@ on:
   pull_request:
     paths:
       - 'crates/node-bindings/**'
-      - 'crates/core_webgpu/**'
       - 'crates/core_cpu/**'
       - 'crates/core/**'
       - '.github/workflows/node-ci.yaml'

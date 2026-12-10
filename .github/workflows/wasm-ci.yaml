@@ -6,8 +6,7 @@ on:
     tags: ['*']
     paths:
       - 'crates/wasm-bindings/**'
-      - 'crates/wasm-bindings-webgpu/**'
-      - 'crates/core_webgpu/**'
+      - 'crates/wasm-bindings-gpu/**'
       - 'crates/core_cpu/**'
       - 'crates/core_gpu/**'
       - 'crates/core/**'
@@ -16,8 +15,7 @@ on:
   pull_request:
     paths:
       - 'crates/wasm-bindings/**'
-      - 'crates/wasm-bindings-webgpu/**'
-      - 'crates/core_webgpu/**'
+      - 'crates/wasm-bindings-gpu/**'
       - 'crates/core_cpu/**'
       - 'crates/core_gpu/**'
       - 'crates/core/**'
@@ -43,11 +41,11 @@ jobs:
         with:
           path: ~/.cargo/registry
           key: ${{ runner.os }}-cargo-registry-${{ hashFiles('**/Cargo.lock') }}
-      - run: cargo check --target wasm32-unknown-unknown -p modern-colorthief-core-webgpu -p modern-colorthief-wasm -p modern-colorthief-webgpu
+      - run: cargo check --target wasm32-unknown-unknown -p modern-colorthief-wasm -p modern-colorthief-webgpu
       - name: Run Rust core tests
         run: cargo test -p modern-colorthief-core -p modern-colorthief-core-cpu
       - name: Build WASM release
-        run: cargo build --release --target wasm32-unknown-unknown -p modern-colorthief-core-webgpu -p modern-colorthief-wasm -p modern-colorthief-webgpu
+        run: cargo build --release --target wasm32-unknown-unknown -p modern-colorthief-wasm -p modern-colorthief-webgpu
       - run: ls -lh target/wasm32-unknown-unknown/release/*.wasm
 
   wasm-pack-build:
@@ -86,9 +84,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libvulkan1 mesa-vulkan-drivers vulkan-tools
-      - run: cargo check --target wasm32-unknown-unknown -p modern-colorthief-core-webgpu -p modern-colorthief-webgpu
+      - run: cargo check --target wasm32-unknown-unknown -p modern-colorthief-webgpu
       - name: Build WASM GPU release
-        run: cargo build --release --target wasm32-unknown-unknown -p modern-colorthief-core-webgpu -p modern-colorthief-webgpu
+        run: cargo build --release --target wasm32-unknown-unknown -p modern-colorthief-webgpu
 
   gpu-node-tests:
     name: GPU Node.js tests
@@ -109,22 +107,22 @@ jobs:
         with:
           node-version: 26
       - name: Install node-webgpu (Dawn) + deps
-        working-directory: crates/wasm-bindings-webgpu
+        working-directory: crates/wasm-bindings-gpu
         run: npm ci
       - name: Verify webgpu module loads
-        working-directory: crates/wasm-bindings-webgpu
-        run: node test-webgpu-setup.cjs && echo "WebGPU OK"
+        working-directory: crates/wasm-bindings-gpu
+        run: node tests/test-webgpu-setup.cjs && echo "WebGPU OK"
       - name: Run GPU Node.js tests
-        working-directory: crates/wasm-bindings-webgpu
+        working-directory: crates/wasm-bindings-gpu
         run: wasm-pack test --node --release
         env:
-          NODE_OPTIONS: "--require ${{ github.workspace }}/crates/wasm-bindings-webgpu/test-webgpu-setup.cjs"
+          NODE_OPTIONS: "--require ${{ github.workspace }}/crates/wasm-bindings-gpu/tests/test-webgpu-setup.cjs"
 
       - name: Test WebGPU web bundle without Node globals
-        working-directory: crates/wasm-bindings-webgpu
+        working-directory: crates/wasm-bindings-gpu
         run: |
           wasm-pack build --release --target web
-          node test-web-bundle.mjs
+          node tests/test-web-bundle.mjs
 
   cpu-chrome-tests:
     name: CPU Chrome tests
@@ -214,10 +212,10 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
       - run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
       - name: Build WASM GPU package
-        working-directory: crates/wasm-bindings-webgpu
+        working-directory: crates/wasm-bindings-gpu
         run: npm run build
       - name: Publish @modern_colorthief/wasm-gpu to npm
-        working-directory: crates/wasm-bindings-webgpu
+        working-directory: crates/wasm-bindings-gpu
         run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

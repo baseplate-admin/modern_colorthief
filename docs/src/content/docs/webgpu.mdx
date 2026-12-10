@@ -6,11 +6,10 @@ description: GPU-accelerated color extraction using WebGPU compute shaders.
 import WebGpuCheck from '../../components/WebGpuCheck.tsx';
 
 The `@modern_colorthief/wasm-gpu` package uses **WebGPU compute shaders** to perform
-palette extraction on the GPU. The WGSL shader (`crates/core_webgpu/src/shader.wgsl`)
-samples packed pixels, measures color buckets, and stably sorts them for median
-splits. The browser coordinates the GPU passes, combines bucket summaries, and
-deduplicates the resulting palette. For the same RGBA input and settings, the
-WebGPU and CPU WASM paths use the same median-cut rules and palette order.
+palette extraction on the GPU. The browser dispatches the same WGSL shader as
+the native Vulkan backend (`crates/core_gpu/src/shader.wgsl`). The shader samples
+pixels, selects and splits buckets, and compacts duplicate palette entries in
+order. The browser reads back the finished palette.
 
 ## Browser support
 
@@ -75,7 +74,7 @@ async function detectWebGPU() {
 ## Build
 
 ```bash
-cd crates/wasm-bindings-webgpu
+cd crates/wasm-bindings-gpu
 wasm-pack build --release --target web
 ```
 
