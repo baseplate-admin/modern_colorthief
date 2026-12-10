@@ -7,7 +7,7 @@ repository.workspace = true
 
 [package.metadata.deb]
 name = "modern-colorthief-gpu"
-license-file = ["../../LICENSE", 0]
+license-file = ["../../LICENSE", "0"]
 depends = "$auto"
 section = "utils"
 priority = "optional"
