@@ -1,4 +1,7 @@
+'use client';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { base } from '../base';
 
 type Rgb = [number, number, number];
 
@@ -26,10 +29,10 @@ type WasmGpuGlue = {
 
 type Engine = 'wasm' | 'webgpu' | 'auto';
 
-const BASE = import.meta.env.PUBLIC_DOCS_BASE;
+const BASE = base;
 const WASM_MODULE = BASE + 'wasm/modern_colorthief_wasm.js';
 const WEBGPU_BUNDLE = BASE + 'wasm-webgpu/modern_colorthief_webgpu';
-const WEBGPU_REVISION = '?v=' + import.meta.env.PUBLIC_WEBGPU_REVISION;
+const WEBGPU_REVISION = '';
 const WASM_GPU_MODULE = WEBGPU_BUNDLE + '.js' + WEBGPU_REVISION;
 const WASM_GPU_BINARY = WEBGPU_BUNDLE + '_bg.wasm' + WEBGPU_REVISION;
 

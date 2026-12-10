@@ -1,6 +1,6 @@
 # Documentation site
 
-The docs use Fumadocs with TanStack Start and Rsbuild. TanStack Start prerenders each documentation route, and Fumadocs emits a search index that the browser can use on GitHub Pages.
+The docs use Fumadocs with Next.js. Next.js statically exports the landing page, documentation, and search index for GitHub Pages; deployment does not require a server.
 
 ## Develop
 
@@ -19,7 +19,7 @@ npm run check
 npm run preview
 ```
 
-The deployable files are in `dist/client/`. Set `DOCS_BASE_PATH=/modern_colorthief/` for both build and preview to test the GitHub Pages project URL locally.
+The deployable static files are in `out/`; Next.js keeps its build-time files in `.next/`. Only `out/` is published, so the hosted site has no server runtime. The landing page is at `/`, documentation starts at `/docs/`, and LLM reference files are under `/docs/llms/`. Set `DOCS_BASE_PATH=/modern_colorthief/` while building for the GitHub Pages project URL.
 
 The CPU WASM assets are committed. To build both demo engines from source, install Rust's `wasm32-unknown-unknown` target and `wasm-pack`, then run `npm run wasm:sync` before building the site.
 

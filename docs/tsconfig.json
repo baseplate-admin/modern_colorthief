@@ -4,12 +4,31 @@
         "lib": ["ES2022", "DOM", "DOM.Iterable"],
         "module": "ESNext",
         "moduleResolution": "Bundler",
+        "allowJs": true,
+        "incremental": true,
+        "plugins": [
+            {
+                "name": "next"
+            }
+        ],
         "jsx": "react-jsx",
         "strict": true,
         "noEmit": true,
         "skipLibCheck": true,
         "types": ["@webgpu/types", "node"],
-        "paths": { "@/*": ["./src/*"] }
+        "paths": {
+            "@/*": ["./src/*"]
+        },
+        "esModuleInterop": true,
+        "resolveJsonModule": true,
+        "isolatedModules": true
     },
-    "include": ["src", "rsbuild.config.ts"]
+    "include": [
+        "next-env.d.ts",
+        ".next/types/**/*.ts",
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        ".next/dev/types/**/*.ts"
+    ],
+    "exclude": ["node_modules"]
 }

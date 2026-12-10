@@ -13,14 +13,14 @@ Modern Colorthief publishes [`llms.txt`](https://llmstxt.org/) files so that LLM
 
 | File | Contents |
 | ---- | -------- |
-| [`llms.txt`](../llms.txt) | Index and common API across all bindings |
-| [`llms-full.txt`](../llms-full.txt) | Full API reference for every binding |
-| [`llms-python.txt`](../llms-python.txt) | Python API |
-| [`llms-nodejs.txt`](../llms-nodejs.txt) | Node.js API |
-| [`llms-wasm.txt`](../llms-wasm.txt) | WebAssembly API |
-| [`llms-java.txt`](../llms-java.txt) | JVM (Java/Kotlin) API |
-| [`llms-ruby.txt`](../llms-ruby.txt) | Ruby API |
-| [`llms-php.txt`](../llms-php.txt) | PHP API |
+| [`llms.txt`](./llms.txt) | Index and common API across all bindings |
+| [`llms-full.txt`](./llms-full.txt) | Full API reference for every binding |
+| [`llms-python.txt`](./llms-python.txt) | Python API |
+| [`llms-nodejs.txt`](./llms-nodejs.txt) | Node.js API |
+| [`llms-wasm.txt`](./llms-wasm.txt) | WebAssembly API |
+| [`llms-java.txt`](./llms-java.txt) | JVM (Java/Kotlin) API |
+| [`llms-ruby.txt`](./llms-ruby.txt) | Ruby API |
+| [`llms-php.txt`](./llms-php.txt) | PHP API |
 
 ## How to use
 
@@ -29,7 +29,7 @@ Modern Colorthief publishes [`llms.txt`](https://llmstxt.org/) files so that LLM
 ```text
 You are helping a developer use the modern_colorthief library.
 Read the API reference here before answering:
-https://baseplate-admin.github.io/modern_colorthief/llms.txt
+https://baseplate-admin.github.io/modern_colorthief/docs/llms/llms.txt
 ```
 
 ### In Cursor / Windsurf rules
@@ -38,14 +38,14 @@ Add to `.cursorrules` or `.windsurfrules`:
 
 ```text
 For modern_colorthief API details, fetch:
-https://baseplate-admin.github.io/modern_colorthief/llms-python.txt
+https://baseplate-admin.github.io/modern_colorthief/docs/llms/llms-python.txt
 ```
 
 ### In a RAG pipeline
 
 ```python
 import requests
-resp = requests.get("https://baseplate-admin.github.io/modern_colorthief/llms-full.txt")
+resp = requests.get("https://baseplate-admin.github.io/modern_colorthief/docs/llms/llms-full.txt")
 docs_text = resp.text  # use as context
 ```
 

@@ -1,18 +1,18 @@
-import { notFound } from '@tanstack/react-router';
+import { notFound } from 'next/navigation';
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/docs/page';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
-import { source } from '@/source';
+import { source } from '../../../source';
 
-export function loadPage(slugs: string[]) {
-    const page = source.getPage(slugs);
-    if (!page) throw notFound();
-    return { slugs, title: page.data.title, description: page.data.description };
+export function generateStaticParams() {
+    return source.getPages().map((page) => ({ slug: page.slugs }));
 }
 
-export function DocumentationPage({ slugs }: { slugs: string[] }) {
-    const page = source.getPage(slugs);
-    if (!page) throw notFound();
-    const { body: Body, toc } = page.data;
+export default async function Page({ params }: { params: Promise<{ slug?: string[] }> }) {
+    const { slug = [] } = await params;
+    const page = source.getPage(slug);
+    if (!page) notFound();
+    const { body: Body, toc } = await page.data.load();
+
     return (
         <DocsPage toc={toc}>
             <DocsTitle>{page.data.title}</DocsTitle>

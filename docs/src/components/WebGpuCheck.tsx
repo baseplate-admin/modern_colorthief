@@ -1,3 +1,5 @@
+'use client';
+
 /// <reference types="@webgpu/types" />
 
 import { useState } from 'react';

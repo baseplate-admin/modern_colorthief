@@ -1,8 +1,12 @@
 # Build output
 dist/
+.next/
+out/
+*.tsbuildinfo
 .astro/
 src/routeTree.gen.ts
 public/wasm-webgpu/
+public/docs/llms/
 
 # dependencies
 node_modules/

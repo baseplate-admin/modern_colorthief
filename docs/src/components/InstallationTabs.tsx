@@ -1,12 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { base } from '../base';
 
 // Match the order of the installation tabs.
 const logos = ['python', 'ruby', 'nodejs', 'java', 'kotlin', 'php', 'wasm'];
 const icons = Object.fromEntries(
-    logos.map((logo) => [
-        `--${logo}`,
-        `url("${import.meta.env.PUBLIC_DOCS_BASE}language-logos/${logo}.svg")`,
-    ])
+    logos.map((logo) => [`--${logo}`, `url("${base}language-logos/${logo}.svg")`])
 ) as CSSProperties;
 
 export default function InstallationTabs({ children }: { children: ReactNode }) {

@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+:root {
+    --sl-color-hairline: var(--color-fd-border);
+    --sl-color-gray-3: var(--color-fd-muted-foreground);
+    --sl-color-gray-5: var(--color-fd-border);
+    --sl-color-text: var(--color-fd-foreground);
+    --sl-color-bg: var(--color-fd-background);
+    --sl-color-bg-nav: var(--color-fd-card);
+    --sl-color-black: var(--color-fd-primary-foreground);
+    --sl-color-accent: var(--color-fd-primary);
+    --sl-color-accent-high: var(--color-fd-primary);
+    --sl-color-text-accent: var(--color-fd-primary);
+    --sl-color-red-high: #d64545;
+    --sl-text-xs: 0.75rem;
+}
