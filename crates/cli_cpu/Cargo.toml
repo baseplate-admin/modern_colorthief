@@ -5,6 +5,20 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[package.metadata.deb]
+name = "modern-colorthief-cpu"
+license-file = ["../../LICENSE", 0]
+depends = "$auto"
+section = "utils"
+priority = "optional"
+assets = [["target/release/modern-colorthief-cpu", "usr/bin/", "755"]]
+
+[package.metadata.generate-rpm]
+license = "MIT"
+assets = [
+    { source = "target/release/modern-colorthief-cpu", dest = "/usr/bin/modern-colorthief-cpu", mode = "755" },
+]
+
 [[bin]]
 name = "modern-colorthief-cpu"
 path = "src/main.rs"

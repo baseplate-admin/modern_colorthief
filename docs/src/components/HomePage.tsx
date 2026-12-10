@@ -1,7 +1,7 @@
 import { base } from '../base';
+import { DownloadCli } from './DownloadCli';
 
 const docsUrl = base + 'docs/';
-const releasesUrl = 'https://github.com/baseplate-admin/modern_colorthief/releases/latest';
 
 const features = [
     {
@@ -76,16 +76,8 @@ export function HomePage() {
                         >
                             Explore the docs <span aria-hidden="true">→</span>
                         </a>
-                        <a
-                            className="rounded-full border border-fd-border bg-fd-card px-6 py-3 text-sm font-semibold transition hover:border-fd-primary hover:text-fd-primary"
-                            href={releasesUrl}
-                        >
-                            Download CLI
-                        </a>
                     </div>
-                    <p className="mt-5 text-xs text-fd-muted-foreground">
-                        CPU and GPU builds for supported platforms are listed in GitHub Releases.
-                    </p>
+                    <DownloadCli />
                 </div>
 
                 <div className="relative mx-auto w-full max-w-lg lg:justify-self-end">
@@ -157,7 +149,10 @@ export function HomePage() {
                     <a className="transition hover:text-fd-foreground" href={docsUrl}>
                         Read the docs
                     </a>
-                    <a className="transition hover:text-fd-foreground" href={releasesUrl}>
+                    <a
+                        className="transition hover:text-fd-foreground"
+                        href="https://github.com/baseplate-admin/modern_colorthief/releases"
+                    >
                         Downloads
                     </a>
                     <a

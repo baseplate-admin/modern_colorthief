@@ -1,0 +1,31 @@
+pkgname=modern-colorthief-cli-git
+pkgrel=1
+pkgdesc='Rust-powered image color palette extraction CLI'
+arch=('x86_64' 'aarch64')
+url='https://github.com/baseplate-admin/modern_colorthief'
+license=('MIT')
+depends=('gcc-libs' 'vulkan-icd-loader')
+makedepends=('cargo')
+source=('modern_colorthief::git+https://github.com/baseplate-admin/modern_colorthief.git#branch=master')
+sha256sums=('SKIP')
+
+pkgver() {
+    cd modern_colorthief
+    printf '0.3.0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+    cd modern_colorthief
+    cargo build --locked --release \
+        -p modern-colorthief-cli-cpu \
+        -p modern-colorthief-cli-gpu
+}
+
+package() {
+    cd modern_colorthief
+    install -Dm755 target/release/modern-colorthief-cpu \
+        "$pkgdir/usr/bin/modern-colorthief-cpu"
+    install -Dm755 target/release/modern-colorthief-gpu \
+        "$pkgdir/usr/bin/modern-colorthief-gpu"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
