@@ -245,6 +245,19 @@ mod gpu {
     }
 
     #[wasm_bindgen_test]
+    async fn palette_compacts_repeated_buckets_in_split_order() {
+        let mut pixels = Vec::new();
+        for red in [10, 10, 10, 10, 50, 50, 250, 250] {
+            pixels.extend(std::iter::repeat_n([red, 20, 30, 255], 512).flatten());
+        }
+        let result = JsFuture::from(get_palette_gpu_promise(pixels_view(&pixels), 64, 64, 3, 1))
+            .await
+            .unwrap();
+        let palette: js_sys::Array = result.dyn_into().unwrap();
+        assert_eq!(palette_to_vec(&palette), vec![(150, 20, 30), (10, 20, 30)]);
+    }
+
+    #[wasm_bindgen_test]
     async fn palette_deduplication_large() {
         // Ported from test_deduplication.py::test_deduplication
         let buf = gradient_pixels(512, 512);
