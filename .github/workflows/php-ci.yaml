@@ -446,8 +446,6 @@ jobs:
         shell: bash
         working-directory: crates/php-bindings-gpu
         run: php -d extension=../../target/release/${{ matrix.lib }} vendor/bin/pest
-        env:
-          MODERN_COLORTHIEF_ALLOW_SOFTWARE_VULKAN: "1"
       - name: Skip GPU PHP tests on Windows
         if: ${{ matrix.os == 'windows-latest' }}
         shell: pwsh

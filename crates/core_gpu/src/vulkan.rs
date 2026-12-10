@@ -20,6 +20,15 @@ const VK_API_V1_0: u32 = 0x00400000;
 const APP_VERSION_0_1_0: u32 = 0x00000100;
 
 static SELECTED_GPUS: std::sync::OnceLock<Option<Vec<usize>>> = std::sync::OnceLock::new();
+static SOFTWARE_VULKAN_WARNING: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+
+fn warn_software_vulkan(name: &str) {
+    SOFTWARE_VULKAN_WARNING.get_or_init(|| {
+        eprintln!(
+            "WARNING: Using software Vulkan device ('{name}'). The CPU-only implementation may be faster."
+        );
+    });
+}
 
 /// Vulkan compute backend implementation.
 pub struct VulkanBackend;
@@ -294,12 +303,8 @@ pub fn list_gpus() -> Result<Vec<crate::GpuInfo>, modern_colorthief_core::Colort
             let device_type = device_type_from_vk(props.device_type);
             let vendor = vendor_name(props.vendor_id);
 
-            // Warn if the only available device is CPU-type
             if device_type == GpuDevice::CPU {
-                eprintln!(
-                    "WARNING: Vulkan compute device is CPU-type ('{}'). CPU-only mode may be faster.",
-                    name
-                );
+                warn_software_vulkan(&name);
             }
 
             gpus.push(GpuInfo {
@@ -555,38 +560,43 @@ fn dispatch_palette_inner(
     let physical_devices =
         unsafe { instance.enumerate_physical_devices() }.map_err(|e| backend_err(e.to_string()))?;
 
-    // Prefer a DISCRETE_GPU (e.g. RTX 5090); fall back to the first
-    // compute-capable device (e.g. AMD iGPU).
+    // Prefer discrete, then other GPU devices, then CPU-type software Vulkan
+    // devices such as lavapipe or SwiftShader.
     let mut chosen = None;
     let mut fallback = None;
+    let mut software_fallback = None;
     let selected = SELECTED_GPUS.get().and_then(Option::as_deref);
     if selected.is_some_and(<[usize]>::is_empty) {
         return Err(backend_err("No GPUs selected".to_string()));
     }
-    // CI uses lavapipe/SwiftShader as a compute-capable software Vulkan device.
-    let allow_software_vulkan = std::env::var("MODERN_COLORTHIEF_ALLOW_SOFTWARE_VULKAN")
-        .is_ok_and(|value| value == "1" || value.eq_ignore_ascii_case("true"));
     for (index, &device) in physical_devices.iter().enumerate() {
         if selected.is_some_and(|indices| !indices.contains(&index)) {
             continue;
         }
         let properties = unsafe { instance.get_physical_device_properties(device) };
-        if properties.device_type == vk::PhysicalDeviceType::CPU && !allow_software_vulkan {
-            continue;
-        }
         if let Some(family) = pick_queue_family(instance, device) {
             if properties.device_type == vk::PhysicalDeviceType::DISCRETE_GPU {
                 chosen = Some((device, family, properties));
                 break;
             }
-            if fallback.is_none() {
+            if properties.device_type == vk::PhysicalDeviceType::CPU {
+                if software_fallback.is_none() {
+                    software_fallback = Some((device, family, properties));
+                }
+            } else if fallback.is_none() {
                 fallback = Some((device, family, properties));
             }
         }
     }
-    let (physical_device, family_index, props) = chosen.or(fallback).ok_or_else(|| {
-        backend_err("No hardware Vulkan GPU with compute support found".to_string())
-    })?;
+    let (physical_device, family_index, props) = chosen
+        .or(fallback)
+        .or(software_fallback)
+        .ok_or_else(|| backend_err("No Vulkan device with compute support found".to_string()))?;
+    if props.device_type == vk::PhysicalDeviceType::CPU {
+        let name =
+            unsafe { std::ffi::CStr::from_ptr(props.device_name.as_ptr()) }.to_string_lossy();
+        warn_software_vulkan(&name);
+    }
 
     let total_pixels = u32::try_from(buffer.len() / 4)
         .map_err(|_| backend_err("Vulkan pixel count exceeds u32".to_string()))?;
