@@ -303,10 +303,6 @@ pub fn list_gpus() -> Result<Vec<crate::GpuInfo>, modern_colorthief_core::Colort
             let device_type = device_type_from_vk(props.device_type);
             let vendor = vendor_name(props.vendor_id);
 
-            if device_type == GpuDevice::CPU {
-                warn_software_vulkan(&name);
-            }
-
             gpus.push(GpuInfo {
                 index: i,
                 name,
