@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BUNDLES = (
     ("wasm-bindings", "wasm", "modern_colorthief_wasm"),
-    ("wasm-bindings-webgpu", "wasm-webgpu", "modern_colorthief_webgpu"),
+    ("wasm-bindings-gpu", "wasm-webgpu", "modern_colorthief_webgpu"),
 )
 
 

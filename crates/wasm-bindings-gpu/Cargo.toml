@@ -12,6 +12,13 @@ wasm-bindgen.workspace = true
 wasm-bindgen-futures = "0.4"
 js-sys.workspace = true
 
+[build-dependencies]
+swc_common = "28.0.0"
+swc_ecma_codegen = "34.0.0"
+swc_ecma_parser = "48.0.0"
+swc_ecma_transforms_typescript = "58.0.0"
+swc_ecma_visit = "31.0.0"
+
 [features]
 browser-tests = []
 

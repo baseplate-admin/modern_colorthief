@@ -577,6 +577,8 @@ jobs:
 
       - name: Run GPU pytest
         run: uv run pytest tests/ -v
+        env:
+          MODERN_COLORTHIEF_ALLOW_SOFTWARE_VULKAN: "1"
 
   gpu-coverage:
     name: "gpu-coverage — ubuntu-latest"
@@ -642,6 +644,8 @@ jobs:
           .venv/bin/python -m maturin develop
           .venv/bin/python -m pytest tests/ -v --cov=modern_colorthief_gpu --cov-report xml
           cargo llvm-cov report --lcov --output-path coverage.lcov
+        env:
+          MODERN_COLORTHIEF_ALLOW_SOFTWARE_VULKAN: "1"
 
       - name: Upload coverage reports
         uses: actions/upload-artifact@v7

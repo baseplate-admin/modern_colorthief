@@ -414,6 +414,8 @@ jobs:
       - name: Run GPU JUnit tests
         working-directory: crates/jvm-bindings-gpu/tests
         run: ./gradlew test --info
+        env:
+          MODERN_COLORTHIEF_ALLOW_SOFTWARE_VULKAN: "1"
 
   android-check:
     name: Android check

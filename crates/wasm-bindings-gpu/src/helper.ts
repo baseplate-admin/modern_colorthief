@@ -1,5 +1,15 @@
-async function extractPalette(gpu, shaderCode, pixels, colorCount, quality) {
-    const cache = globalThis;
+/// <reference types="webgpu" />
+
+type CachedGlobal = typeof globalThis & { __wt_gpu_device?: Promise<GPUDevice> };
+
+async function extractPalette(
+    gpu: GPU,
+    shaderCode: string,
+    pixels: Uint8Array,
+    colorCount: number,
+    quality: number,
+): Promise<Uint32Array> {
+    const cache = globalThis as CachedGlobal;
     if (!cache.__wt_gpu_device) {
         const pending = (async () => {
             const adapter = await gpu.requestAdapter();
@@ -33,8 +43,8 @@ async function extractPalette(gpu, shaderCode, pixels, colorCount, quality) {
         throw new Error("Image exceeds this device's WebGPU limits. Use the CPU engine or choose a smaller image.");
     }
 
-    const buffers = [];
-    function allocate(size, usage) {
+    const buffers: GPUBuffer[] = [];
+    function allocate(size: number, usage: GPUBufferUsageFlags): GPUBuffer {
         const buffer = device.createBuffer({ size, usage });
         buffers.push(buffer);
         return buffer;
@@ -46,7 +56,7 @@ async function extractPalette(gpu, shaderCode, pixels, colorCount, quality) {
         const workspace = allocate(workspaceBytes, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC);
         const staging = allocate(paletteBytes, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
         const bindGroupLayout = device.createBindGroupLayout({
-            entries: ["read-only-storage", "uniform", "storage"].map((type, binding) => ({
+            entries: (["read-only-storage", "uniform", "storage"] as const).map((type, binding) => ({
                 binding,
                 visibility: GPUShaderStage.COMPUTE,
                 buffer: { type },
@@ -77,7 +87,7 @@ async function extractPalette(gpu, shaderCode, pixels, colorCount, quality) {
         const encoder = device.createCommandEncoder();
         const pass = encoder.beginComputePass();
         pass.setBindGroup(0, group);
-        function dispatch(pipeline, groups) {
+        function dispatch(pipeline: GPUComputePipeline, groups: number): void {
             pass.setPipeline(pipeline);
             pass.dispatchWorkgroups(groups);
         }
