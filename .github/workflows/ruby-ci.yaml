@@ -7,7 +7,6 @@ on:
     paths:
       - 'crates/ruby-bindings/**'
       - 'crates/ruby-bindings-gpu/**'
-      - 'crates/core_webgpu/**'
       - 'crates/core_cpu/**'
       - 'crates/core_gpu/**'
       - 'crates/core/**'
@@ -17,7 +16,6 @@ on:
     paths:
       - 'crates/ruby-bindings/**'
       - 'crates/ruby-bindings-gpu/**'
-      - 'crates/core_webgpu/**'
       - 'crates/core_cpu/**'
       - 'crates/core_gpu/**'
       - 'crates/core/**'

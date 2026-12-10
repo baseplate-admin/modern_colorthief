@@ -72,4 +72,4 @@ The [live demo](../../demo/) runs this exact binding in your browser. Drop an im
 
 ## GPU-accelerated version
 
-[`@modern_colorthief/wasm-gpu`](../../webgpu/) offloads chunk-mean computation to a WebGPU compute shader. Median-cut clustering and deduplication still run on the CPU thread.
+[`@modern_colorthief/wasm-gpu`](../../webgpu/) uses WebGPU compute shaders to sample pixels, sort buckets, and assemble and deduplicate the palette. The WebGPU and native Vulkan backends use the same shader.

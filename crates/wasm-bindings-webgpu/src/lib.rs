@@ -1,3 +1,5 @@
+mod webgpu;
+
 use wasm_bindgen::prelude::*;
 
 fn err_to_js(err: modern_colorthief_core::ColorthiefError) -> JsValue {
@@ -24,15 +26,9 @@ pub fn get_palette_gpu_promise(
 ) -> js_sys::Promise {
     let buf = pixels.to_vec();
     wasm_bindgen_futures::future_to_promise(async move {
-        let palette = modern_colorthief_core_webgpu::extract_palette_from_buffer_webgpu(
-            &buf,
-            width,
-            height,
-            color_count,
-            quality,
-        )
-        .await
-        .map_err(err_to_js)?;
+        let palette = webgpu::extract_palette(&buf, width, height, color_count, quality)
+            .await
+            .map_err(err_to_js)?;
 
         let result = js_sys::Array::new();
         for (r, g, b) in palette {
@@ -59,11 +55,11 @@ pub fn get_color_gpu_promise(
 ) -> js_sys::Promise {
     let buf = pixels.to_vec();
     wasm_bindgen_futures::future_to_promise(async move {
-        let (r, g, b) = modern_colorthief_core_webgpu::extract_color_from_buffer_webgpu(
-            &buf, width, height, quality,
-        )
-        .await
-        .map_err(err_to_js)?;
+        let palette = webgpu::extract_palette(&buf, width, height, 5, quality)
+            .await
+            .map_err(err_to_js)?;
+        let (r, g, b) =
+            modern_colorthief_core::bindings::dominant_color(&palette).map_err(err_to_js)?;
 
         let result = js_sys::Array::new();
         result.push(&JsValue::from(f64::from(r)));
