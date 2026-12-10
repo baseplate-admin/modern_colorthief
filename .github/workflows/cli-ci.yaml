@@ -83,7 +83,7 @@ jobs:
             fi
             cargo deb --no-build --target "$CLI_TARGET" --package "$package" \
               --output "dist/$asset_name.deb"
-            cargo generate-rpm --target "$CLI_TARGET" -p "$package"
+            cargo generate-rpm --target "$CLI_TARGET" -p "crates/cli_$variant"
             rpm_file=$(find "target/$CLI_TARGET/generate-rpm" -maxdepth 1 -name '*.rpm' -print -quit)
             test -n "$rpm_file"
             cp "$rpm_file" "dist/$asset_name.rpm"
