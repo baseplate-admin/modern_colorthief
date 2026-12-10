@@ -69,7 +69,7 @@ BINDINGS = [
         "lang": "js",
         "crate": "wasm-bindings",
         "install": "npm install @modern_colorthief/wasm",
-        "gpu_crate": "wasm-bindings-webgpu",
+        "gpu_crate": "wasm-bindings-gpu",
         "gpu_install": "npm install @modern_colorthief/wasm-gpu",
     },
 ]

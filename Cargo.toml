@@ -8,7 +8,7 @@ members = [
     "crates/core_gpu",
     "crates/python-bindings",
     "crates/wasm-bindings",
-    "crates/wasm-bindings-webgpu",
+    "crates/wasm-bindings-gpu",
     "crates/node-bindings",
     "crates/node-bindings-gpu",
     "crates/jvm-bindings",

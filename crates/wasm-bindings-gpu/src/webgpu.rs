@@ -2,7 +2,7 @@ use modern_colorthief_core::{ColorthiefError, Rgb};
 use wasm_bindgen::prelude::*;
 
 const SHADER: &str = include_str!("../../core_gpu/src/shader.wgsl");
-const HELPER: &str = include_str!("helper.js");
+const HELPER: &str = include_str!(concat!(env!("OUT_DIR"), "/helper.js"));
 
 #[wasm_bindgen(js_namespace = globalThis)]
 extern "C" {

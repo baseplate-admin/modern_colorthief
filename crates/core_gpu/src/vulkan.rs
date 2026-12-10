@@ -563,12 +563,15 @@ fn dispatch_palette_inner(
     if selected.is_some_and(<[usize]>::is_empty) {
         return Err(backend_err("No GPUs selected".to_string()));
     }
+    // CI uses lavapipe/SwiftShader as a compute-capable software Vulkan device.
+    let allow_software_vulkan = std::env::var("MODERN_COLORTHIEF_ALLOW_SOFTWARE_VULKAN")
+        .is_ok_and(|value| value == "1" || value.eq_ignore_ascii_case("true"));
     for (index, &device) in physical_devices.iter().enumerate() {
         if selected.is_some_and(|indices| !indices.contains(&index)) {
             continue;
         }
         let properties = unsafe { instance.get_physical_device_properties(device) };
-        if properties.device_type == vk::PhysicalDeviceType::CPU {
+        if properties.device_type == vk::PhysicalDeviceType::CPU && !allow_software_vulkan {
             continue;
         }
         if let Some(family) = pick_queue_family(instance, device) {
