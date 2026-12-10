@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+description = "GPU command-line tool for extracting color palettes from images"
 
 [package.metadata.deb]
 name = "modern-colorthief-gpu"
